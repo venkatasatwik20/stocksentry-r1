@@ -5,18 +5,61 @@ import { useInventoryData } from "../hooks/useInventoryData";
 import { useAuth, type Action } from "../hooks/useAuth";
 
 /** The StockSentry mark and name. `tone` is the colour of the ground it sits on. */
-export function Logo({ compact = false, tone = "dark" }: { compact?: boolean; tone?: "dark" | "light" }) {
+export function Logo({
+  compact = false,
+  tone = "dark",
+}: {
+  compact?: boolean;
+  tone?: "dark" | "light";
+}) {
   return (
     <span className="flex items-center gap-2.5">
       {/* Three shelf rows; the middle one has a gap that is "on record" but not there. */}
       <svg viewBox="0 0 32 32" className="h-7 w-7 shrink-0" aria-hidden>
-        <rect width="32" height="32" rx="6" fill="#F5E8D0" />
-        <rect x="7" y="8" width="18" height="4" rx="1" fill="#062B8A" />
-        <rect x="7" y="14" width="10" height="4" rx="1" fill="#062B8A" />
-        <rect x="18.5" y="14.5" width="6" height="3" rx="0.5" fill="none" stroke="#A1342A" strokeWidth="1.1" strokeDasharray="1.6 1" />
-        <rect x="7" y="20" width="18" height="4" rx="1" fill="#062B8A" />
+        <rect width="32" height="32" rx="6" className="fill-nav-accent" />
+        <rect
+          x="7"
+          y="8"
+          width="18"
+          height="4"
+          rx="1"
+          className="fill-ledger"
+        />
+        <rect
+          x="7"
+          y="14"
+          width="10"
+          height="4"
+          rx="1"
+          className="fill-ledger"
+        />
+        <rect
+          x="18.5"
+          y="14.5"
+          width="6"
+          height="3"
+          rx="0.5"
+          fill="none"
+          stroke="#A1342A"
+          strokeWidth="1.1"
+          strokeDasharray="1.6 1"
+        />
+        <rect
+          x="7"
+          y="20"
+          width="18"
+          height="4"
+          rx="1"
+          className="fill-ledger"
+        />
       </svg>
-      {!compact && <span className={`text-[17px] font-semibold tracking-[-0.01em] ${tone === "dark" ? "text-white" : "text-ink"}`}>StockSentry</span>}
+      {!compact && (
+        <span
+          className={`text-[17px] font-semibold tracking-[-0.01em] ${tone === "dark" ? "text-white" : "text-ink"}`}
+        >
+          StockSentry
+        </span>
+      )}
     </span>
   );
 }
@@ -27,7 +70,11 @@ export function Skeleton({ className = "" }: { className?: string }) {
 
 export function PageSkeleton() {
   return (
-    <div className="space-y-4" aria-busy="true" aria-label="Loading inventory data">
+    <div
+      className="space-y-4"
+      aria-busy="true"
+      aria-label="Loading inventory data"
+    >
       <Skeleton className="h-24 w-full" />
       <div className="grid gap-4 lg:grid-cols-3">
         <Skeleton className="h-64 lg:col-span-2" />
@@ -58,9 +105,15 @@ export function Panel({
       <header className="panel-head">
         <div className="min-w-0">
           <h2 className="panel-title">{title}</h2>
-          {description && <p className="text-sm text-ink-faint">{description}</p>}
+          {description && (
+            <p className="text-sm text-ink-faint">{description}</p>
+          )}
         </div>
-        {actions && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>}
+        {actions && (
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+            {actions}
+          </div>
+        )}
       </header>
       <div className={bodyClassName}>{children}</div>
     </section>
@@ -91,13 +144,17 @@ export function ConfirmDialog({
   useEffect(() => {
     if (!open) return;
     cancelRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !pending && onCancel();
+    const onKey = (e: KeyboardEvent) =>
+      e.key === "Escape" && !pending && onCancel();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, pending, onCancel]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b1430]/45 p-4" onClick={() => !pending && onCancel()}>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b1430]/45 p-4"
+      onClick={() => !pending && onCancel()}
+    >
       <div
         role="alertdialog"
         aria-modal="true"
@@ -113,7 +170,13 @@ export function ConfirmDialog({
           {body}
         </p>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <button ref={cancelRef} type="button" className="btn-secondary" onClick={onCancel} disabled={pending}>
+          <button
+            ref={cancelRef}
+            type="button"
+            className="btn-secondary"
+            onClick={onCancel}
+            disabled={pending}
+          >
             Cancel
           </button>
           <button
@@ -133,7 +196,9 @@ export function ConfirmDialog({
 /** Labels synthetic demo data wherever it is shown (file name or SYN- product IDs). */
 export function SyntheticNote({ filename }: { filename?: string }) {
   const { items } = useInventoryData();
-  const synthetic = filename?.includes("synthetic") || items.some((i) => i.product_id.startsWith("SYN-"));
+  const synthetic =
+    filename?.includes("synthetic") ||
+    items.some((i) => i.product_id.startsWith("SYN-"));
   if (!synthetic) return null;
   return (
     <p className="border-l-2 border-amber bg-amber-tint px-3 py-2 text-sm text-ink">
@@ -161,16 +226,27 @@ const ACTION_TEXT: Record<Action, string> = {
  * Says why an action is not offered: not signed in (with a link that returns here),
  * or signed in with a role that the server would refuse. Renders nothing when allowed.
  */
-export function ActionGate({ action, className = "" }: { action: Action; className?: string }) {
+export function ActionGate({
+  action,
+  className = "",
+}: {
+  action: Action;
+  className?: string;
+}) {
   const { user, can } = useAuth();
   const location = useLocation();
   if (can(action)) return null;
   const next = encodeURIComponent(location.pathname + location.search);
   return (
     <p className={`flex items-start gap-2 text-sm text-ink-soft ${className}`}>
-      <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-faint" aria-hidden />
+      <Lock
+        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-faint"
+        aria-hidden
+      />
       {user ? (
-        <span>Your role cannot {ACTION_TEXT[action]}. Ask an administrator.</span>
+        <span>
+          Your role cannot {ACTION_TEXT[action]}. Ask an administrator.
+        </span>
       ) : (
         <span>
           <Link to={`/signin?next=${next}`} className="link">
@@ -184,11 +260,19 @@ export function ActionGate({ action, className = "" }: { action: Action; classNa
 }
 
 /** Page intro: one sentence on what the page is for, and the page's own actions. */
-export function PageIntro({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
+export function PageIntro({
+  children,
+  actions,
+}: {
+  children: ReactNode;
+  actions?: ReactNode;
+}) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <p className="max-w-3xl text-ink-soft">{children}</p>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && (
+        <div className="flex flex-wrap items-center gap-2">{actions}</div>
+      )}
     </div>
   );
 }

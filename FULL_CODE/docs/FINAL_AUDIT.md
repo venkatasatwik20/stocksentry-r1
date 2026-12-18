@@ -85,3 +85,16 @@ The local Chromium walkthrough also passed chain filtering, anonymous recovery
 access, sign-in, recording a shelf check and viewing the resulting corrective
 entry, and 390px mobile layouts for both reports, without uncaught JavaScript
 errors. The official prediction CSV is byte-identical to the corrected baseline.
+
+## Dashboard navigation refinement (19 December 2026)
+
+The supplied navy swatch is RGB (20, 28, 51), hex #141C33. The desktop
+sidebar was replaced with responsive horizontal navigation, using an amber
+active tab and preserving all existing dashboard routes and manager scopes.
+The warm panels and semantic status colours are retained. All 33 frontend
+tests (including three navigation regressions), typecheck, lint, formatting
+and production build passed. Chromium tested the actual running app at widths
+320, 390, 768, 1024, 1100, 1280, 1440, 1536, 1600 and 1920 pixels;
+no header or page overflow, no uncaught JavaScript errors. Mobile navigation,
+sign-in, Recovery Tracker, Chain Intelligence, search and alerts were verified.
+The original prediction files and backend are unchanged.

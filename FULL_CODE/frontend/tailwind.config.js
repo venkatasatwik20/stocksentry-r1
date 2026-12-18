@@ -1,27 +1,43 @@
 /** @type {import('tailwindcss').Config} */
-// STOCKSENTRY design tokens: cobalt ink on warm stone (Taste Skill palette "cobalt-on-sand",
-// adapted for dense data screens). Semantic names, so components never hard-code hex values.
+// STOCKSENTRY design tokens: midnight navy on warm stone. Semantic names keep the
+// navigation, brand and data visualizations consistent.
 // Every text colour below keeps 4.5:1 or more on both `surface` and `paper`.
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        // The app shell (sidebar) and the brand's own colour.
-        ledger: { DEFAULT: "#062B8A", 700: "#0D3596", 600: "#1F47A6", 300: "#C3CCE4" },
+        // The top navigation and brand; sampled from the supplied navy swatch.
+        ledger: {
+          DEFAULT: "#141C33",
+          700: "#202A43",
+          600: "#303D5A",
+          300: "#C3CCE4",
+        },
+        "nav-accent": "#F6A12A",
         paper: "#EDE7DB", // canvas behind panels (warm stone)
         surface: "#FBF9F5", // panels, tables, dialogs
         line: { DEFAULT: "#DDD5C6", strong: "#C2B8A6" },
         ink: { DEFAULT: "#111A33", soft: "#454C63", faint: "#5A6074" },
-        brand: { DEFAULT: "#062B8A", dark: "#041F66", tint: "#E1E6F3" },
+        brand: { DEFAULT: "#141C33", dark: "#0D1324", tint: "#E1E6F3" },
         // Status colours. amber.DEFAULT is the text tone; amber.fill only for marks and bars.
-        amber: { DEFAULT: "#87500F", fill: "#B97A22", tint: "#F5E8D0", line: "#E0C28E" },
+        amber: {
+          DEFAULT: "#87500F",
+          fill: "#B97A22",
+          tint: "#F5E8D0",
+          line: "#E0C28E",
+        },
         critical: { DEFAULT: "#A1342A", tint: "#F6E2DE", line: "#E3B0A8" },
         info: { DEFAULT: "#1D615C", tint: "#DCECE9" },
         ok: { DEFAULT: "#2E6A3E", tint: "#E0EDE2" },
       },
       fontFamily: {
-        sans: ['"Familjen Grotesk Variable"', "system-ui", "Segoe UI", "sans-serif"],
+        sans: [
+          '"Familjen Grotesk Variable"',
+          "system-ui",
+          "Segoe UI",
+          "sans-serif",
+        ],
         mono: ['"IBM Plex Mono"', "ui-monospace", "Consolas", "monospace"],
         display: ['"Familjen Grotesk Variable"', "system-ui", "sans-serif"],
       },

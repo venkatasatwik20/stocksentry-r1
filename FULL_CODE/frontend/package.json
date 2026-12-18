@@ -11,8 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
-    "format:check": "prettier --check src/utils/format.ts src/pages/ShelfChecks.tsx src/types/index.ts src/components/R1Analytics.tsx src/pages/ChainIntelligence.tsx src/pages/RecoveryTracker.tsx src/pages/R1Analytics.test.tsx src/services/api.ts src/App.tsx src/layouts/AppLayout.tsx",
-    "format": "prettier --write src/utils/format.ts src/pages/ShelfChecks.tsx src/types/index.ts src/components/R1Analytics.tsx src/pages/ChainIntelligence.tsx src/pages/RecoveryTracker.tsx src/pages/R1Analytics.test.tsx src/services/api.ts src/App.tsx src/layouts/AppLayout.tsx"
+    "format:check": "prettier --check src/utils/format.ts src/pages/ShelfChecks.tsx src/types/index.ts src/components/R1Analytics.tsx src/pages/ChainIntelligence.tsx src/pages/RecoveryTracker.tsx src/pages/R1Analytics.test.tsx src/services/api.ts src/App.tsx src/layouts/AppLayout.tsx src/layouts/AppLayout.test.tsx src/components/Common.tsx src/landing/ProblemSection.tsx",
+    "format": "prettier --write src/utils/format.ts src/pages/ShelfChecks.tsx src/types/index.ts src/components/R1Analytics.tsx src/pages/ChainIntelligence.tsx src/pages/RecoveryTracker.tsx src/pages/R1Analytics.test.tsx src/services/api.ts src/App.tsx src/layouts/AppLayout.tsx src/layouts/AppLayout.test.tsx src/components/Common.tsx src/landing/ProblemSection.tsx"
   },
   "dependencies": {
     "@fontsource-variable/familjen-grotesk": "^5.3.1",

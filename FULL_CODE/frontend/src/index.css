@@ -20,11 +20,11 @@
     font-variant-numeric: tabular-nums;
   }
   :focus-visible {
-    outline: 2px solid #062b8a;
+    outline: 2px solid theme("colors.brand.DEFAULT");
     outline-offset: 2px;
   }
   .on-dark :focus-visible {
-    outline-color: #f5e8d0;
+    outline-color: theme("colors.nav-accent");
   }
   h1,
   h2,
@@ -45,6 +45,86 @@
 }
 
 @layer components {
+  /* One horizontal navigation bar on wide screens; a second full-width tab
+     row at intermediate widths prevents labels or actions being clipped. */
+  .dashboard-topbar {
+    @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-3 sm:px-5;
+    grid-template-areas: "brand actions";
+    min-height: 64px;
+  }
+  .dashboard-brand {
+    @apply flex min-h-[64px] min-w-0 items-center gap-1 sm:gap-2;
+    grid-area: brand;
+  }
+  .dashboard-actions {
+    @apply flex shrink-0 items-center gap-1 sm:gap-2;
+    grid-area: actions;
+  }
+  .dashboard-nav {
+    @apply hidden min-w-0;
+    grid-area: navigation;
+  }
+  .dashboard-nav-list {
+    @apply flex min-w-0 items-stretch justify-center;
+  }
+  .dashboard-nav-item {
+    @apply min-w-0;
+  }
+  .dashboard-nav-link {
+    @apply relative flex h-full min-h-[52px] items-center justify-center gap-1.5 px-2 text-center text-sm font-medium leading-tight text-ledger-300 transition-colors duration-150 hover:bg-white/5 hover:text-white;
+  }
+  .dashboard-nav-active {
+    @apply text-white;
+  }
+  .dashboard-nav-active::after {
+    content: "";
+    @apply absolute inset-x-2 bottom-0 h-[3px] rounded-t bg-nav-accent;
+  }
+  .nav-icon-button {
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded text-ledger-300 transition-colors hover:bg-white/10 hover:text-white;
+  }
+  .nav-search-field {
+    @apply w-full min-h-[42px] rounded-lg border border-white/10 bg-white/10 py-2 pl-9 pr-2 text-base text-white placeholder:text-ledger-300 focus:border-nav-accent focus:outline-none focus:ring-1 focus:ring-nav-accent;
+  }
+  @media (min-width: 1024px) {
+    .dashboard-topbar {
+      grid-template-areas: "brand actions" "navigation navigation";
+    }
+    .dashboard-nav {
+      @apply block border-t border-white/10;
+    }
+    .dashboard-nav-list {
+      @apply justify-between;
+    }
+    .dashboard-nav-link {
+      @apply min-h-[45px] whitespace-nowrap px-3 text-base;
+    }
+  }
+  @media (min-width: 1280px) {
+    .dashboard-topbar {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: "brand navigation actions";
+    }
+    .dashboard-nav {
+      @apply border-0;
+    }
+    .dashboard-nav-list {
+      @apply justify-between;
+    }
+    .dashboard-nav-link {
+      @apply min-h-[64px] whitespace-normal px-2 text-[14px];
+    }
+  }
+  @media (min-width: 1440px) {
+    .dashboard-nav-link {
+      @apply text-base;
+    }
+  }
+  @media (min-width: 1536px) {
+    .dashboard-nav-link {
+      @apply px-3 text-base;
+    }
+  }
   /* Buttons: 40px tall on desktop, 44px on touch screens. They step up on hover
      and press on click (Taste Skill motion layer: 150ms in, 90ms press, one ease). */
   .btn {

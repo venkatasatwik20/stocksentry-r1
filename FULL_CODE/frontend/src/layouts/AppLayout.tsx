@@ -19,14 +19,11 @@ import {
   LogOut,
   Menu,
   Package,
-  PanelLeftClose,
-  PanelLeftOpen,
   ScanSearch,
   Search,
   Settings as SettingsIcon,
   X,
 } from "lucide-react";
-import { usePersistentState } from "../hooks/usePersistentState";
 import { Logo, ProductId } from "../components/Common";
 import { ItemDrawer } from "../components/ItemDrawer";
 import { PriorityBadge } from "../components/Badges";
@@ -88,8 +85,6 @@ export function AppLayout() {
   const location = useLocation();
   const { user: navUser } = useAuth();
   const [navOpen, setNavOpen] = useState(false);
-  // Desktop sidebar can shrink to an icon rail to give tables and charts more room.
-  const [railOnly, setRailOnly] = usePersistentState("nav.collapsed", false);
   const { items, openItem, summary } = useInventoryData();
   const openAlertCount = items.filter(
     (i) => i.alert && i.alert.status !== "resolved",
@@ -102,6 +97,15 @@ export function AppLayout() {
     setNavOpen(false);
     document.title = `${title} | StockSentry`;
   }, [location.pathname, title]);
+
+  useEffect(() => {
+    if (!navOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setNavOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [navOpen]);
 
   // Keep focused form fields visible above the on-screen keyboard on phones.
   useEffect(() => {
@@ -118,77 +122,57 @@ export function AppLayout() {
     return () => document.removeEventListener("focusin", onFocus);
   }, []);
 
-  const renderNav = (rail: boolean) => (
+  const visibleLinks = NAV.filter(
+    ({ to }) =>
+      to !== "/chain-intelligence" || navUser?.role !== "store_manager",
+  );
+
+  const renderNav = (mobile: boolean) => (
     <nav
-      aria-label="Main"
-      className={`on-dark flex flex-col gap-5 ${rail ? "px-2" : "px-3"}`}
+      aria-label={mobile ? "Mobile navigation" : "Main navigation"}
+      className={mobile ? "on-dark px-3" : "dashboard-nav on-dark"}
     >
-      {NAV_GROUPS.map((group) => (
-        <div key={group.label}>
-          {rail ? (
-            <span className="sr-only">{group.label}</span>
-          ) : (
-            <p className="mb-1.5 px-3 text-sm text-ledger-300">{group.label}</p>
-          )}
-          <ul className="flex flex-col gap-0.5">
-            {group.links
-              .filter(
-                ({ to }) =>
-                  to !== "/chain-intelligence" ||
-                  navUser?.role !== "store_manager",
-              )
-              .map(({ to, label, icon: Icon }) => (
-                <li key={to}>
-                  <NavLink
-                    to={to}
-                    end
-                    title={rail ? label : undefined}
-                    aria-label={
-                      rail
-                        ? to === "/alerts" && openAlertCount > 0
-                          ? `${label}, ${openAlertCount} open`
-                          : label
-                        : undefined
-                    }
-                    className={({ isActive }) =>
-                      `relative flex min-h-[42px] items-center gap-3 rounded text-base font-medium transition-colors duration-150 ${rail ? "justify-center px-0" : "px-3"} ${
-                        isActive
-                          ? "bg-white/[0.12] text-white shadow-[inset_3px_0_0_#F5E8D0]"
-                          : "text-ledger-300 hover:bg-white/[0.07] hover:text-white"
-                      }`
-                    }
-                  >
-                    <Icon
-                      className="h-[18px] w-[18px] shrink-0"
-                      strokeWidth={1.75}
-                      aria-hidden
-                    />
-                    {!rail && <span className="flex-1">{label}</span>}
-                    {to === "/alerts" && openAlertCount > 0 && (
-                      <span
-                        aria-hidden={rail}
-                        aria-label={
-                          rail ? undefined : `${openAlertCount} open alerts`
-                        }
-                        className={`num rounded-sm bg-[#F5E8D0] px-1.5 text-sm font-semibold leading-5 text-ledger ${rail ? "absolute right-0.5 top-0.5 px-1 text-xs leading-4" : ""}`}
-                      >
-                        {openAlertCount}
-                      </span>
-                    )}
-                  </NavLink>
-                </li>
-              ))}
-          </ul>
-        </div>
-      ))}
+      <ul className={mobile ? "flex flex-col gap-1" : "dashboard-nav-list"}>
+        {visibleLinks.map(({ to, label, icon: Icon }) => (
+          <li key={to} className={mobile ? "" : "dashboard-nav-item"}>
+            <NavLink
+              to={to}
+              end
+              className={({ isActive }) =>
+                mobile
+                  ? "flex min-h-[44px] items-center gap-3 rounded px-3 font-medium transition-colors " +
+                    (isActive
+                      ? "bg-white/10 text-white"
+                      : "text-ledger-300 hover:bg-white/[0.07] hover:text-white")
+                  : "dashboard-nav-link " +
+                    (isActive ? "dashboard-nav-active" : "")
+              }
+            >
+              {mobile && (
+                <Icon
+                  className="h-[18px] w-[18px] shrink-0"
+                  strokeWidth={1.75}
+                  aria-hidden
+                />
+              )}
+              <span>{label}</span>
+              {to === "/alerts" && openAlertCount > 0 && (
+                <span
+                  aria-label={openAlertCount + " open alerts"}
+                  className="num rounded-full bg-nav-accent px-1.5 py-0.5 text-xs font-semibold leading-4 text-ledger"
+                >
+                  {openAlertCount}
+                </span>
+              )}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
-  const nav = renderNav(false);
 
   return (
-    <div
-      className={`min-h-[100dvh] lg:grid ${railOnly ? "lg:grid-cols-[68px_minmax(0,1fr)]" : "lg:grid-cols-[244px_minmax(0,1fr)]"}`}
-    >
+    <div className="min-h-[100dvh]">
       <a
         href="#main"
         className="sr-only z-50 bg-surface px-3 py-2 focus:not-sr-only focus:fixed focus:left-2 focus:top-2"
@@ -196,57 +180,48 @@ export function AppLayout() {
         Skip to content
       </a>
 
-      {/* Desktop sidebar */}
-      <div className="hidden bg-ledger lg:block">
-        <aside className="sticky top-0 flex h-[100dvh] flex-col py-5">
-          <div className={`mb-6 ${railOnly ? "flex justify-center" : "px-6"}`}>
-            <Link
-              to="/"
-              aria-label="StockSentry home page"
-              className="on-dark rounded"
-            >
-              <Logo compact={railOnly} />
-            </Link>
-          </div>
-          {renderNav(railOnly)}
-          <div className={`mt-auto ${railOnly ? "px-2" : "px-3"}`}>
-            {!railOnly && run && (
-              <div className="mb-3 rounded border border-white/15 px-3 py-2.5">
-                <p className="text-sm text-ledger-300">Snapshot demo count</p>
-                <p className="num mt-0.5 font-medium text-white">
-                  {formatDate(run.snapshot_date)}
-                </p>
-                <p className="mt-0.5 text-sm text-ledger-300">
-                  {run.total_products} products, {run.flagged_products} flagged
-                </p>
-              </div>
-            )}
-            <button
-              type="button"
-              onClick={() => setRailOnly((v) => !v)}
-              className={`on-dark flex min-h-[40px] w-full items-center gap-3 rounded text-sm text-ledger-300 transition-colors duration-150 hover:bg-white/[0.07] hover:text-white ${railOnly ? "justify-center" : "px-3"}`}
-              aria-label={railOnly ? "Expand menu" : "Collapse menu"}
-              title={railOnly ? "Expand menu" : undefined}
-            >
-              {railOnly ? (
-                <PanelLeftOpen className="h-[18px] w-[18px]" aria-hidden />
-              ) : (
-                <PanelLeftClose className="h-[18px] w-[18px]" aria-hidden />
-              )}
-              {!railOnly && "Collapse menu"}
-            </button>
-          </div>
-        </aside>
-      </div>
+      <header className="dashboard-topbar on-dark sticky top-0 z-30 bg-ledger">
+        <div className="dashboard-brand">
+          <button
+            type="button"
+            onClick={() => setNavOpen(true)}
+            className="nav-icon-button lg:hidden"
+            aria-label="Open menu"
+            aria-expanded={navOpen}
+            aria-controls={navOpen ? "mobile-navigation" : undefined}
+          >
+            <Menu className="h-5 w-5" aria-hidden />
+          </button>
+          <Link
+            to="/"
+            aria-label="StockSentry home page"
+            className="shrink-0 rounded"
+          >
+            <span className="hidden min-[370px]:block">
+              <Logo />
+            </span>
+            <span className="min-[370px]:hidden">
+              <Logo compact />
+            </span>
+          </Link>
+        </div>
+        {renderNav(false)}
+        <div className="dashboard-actions">
+          <GlobalSearch />
+          <Notifications openItem={openItem} />
+          <AccountMenu />
+        </div>
+      </header>
 
-      {/* Mobile navigation drawer */}
       {navOpen && (
         <div
-          className="fixed inset-0 z-40 bg-ledger/40 lg:hidden"
+          className="fixed inset-0 z-40 bg-ledger/50 lg:hidden"
           onClick={() => setNavOpen(false)}
         >
           <aside
-            className="drawer-in flex h-[100dvh] w-72 max-w-[85vw] flex-col bg-ledger py-4"
+            id="mobile-navigation"
+            className="drawer-in flex h-[100dvh] w-72 max-w-[85vw] flex-col overflow-y-auto bg-ledger py-4"
+            aria-label="Navigation menu"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between px-5">
@@ -254,61 +229,50 @@ export function AppLayout() {
               <button
                 type="button"
                 onClick={() => setNavOpen(false)}
-                className="on-dark flex h-11 w-11 items-center justify-center rounded text-white hover:bg-white/10"
+                className="nav-icon-button"
                 aria-label="Close menu"
               >
                 <X className="h-5 w-5" aria-hidden />
               </button>
             </div>
-            {nav}
+            {renderNav(true)}
           </aside>
         </div>
       )}
 
-      <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface px-3 sm:px-6">
-          <button
-            type="button"
-            onClick={() => setNavOpen(true)}
-            className="btn-ghost h-11 w-11 shrink-0 px-0 lg:hidden"
-            aria-label="Open menu"
-          >
-            <Menu className="h-5 w-5" aria-hidden />
-          </button>
-          <div className="min-w-0">
-            {page && (
-              <nav aria-label="Breadcrumb" className="hidden sm:block">
-                <ol className="flex items-center gap-1 text-sm text-ink-faint">
-                  <li>{page.group}</li>
-                  <li aria-hidden>
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </li>
-                  <li aria-current="page" className="text-ink-soft">
-                    {title}
-                  </li>
-                </ol>
-              </nav>
+      <main
+        id="main"
+        tabIndex={-1}
+        className="min-w-0 px-3 py-4 focus:outline-none sm:px-6 sm:py-6"
+      >
+        <div className="mx-auto max-w-[1600px]">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+            <div className="min-w-0">
+              {page && (
+                <nav aria-label="Breadcrumb">
+                  <ol className="flex items-center gap-1 text-sm text-ink-faint">
+                    <li>{page.group}</li>
+                    <li aria-hidden>
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </li>
+                    <li aria-current="page">{title}</li>
+                  </ol>
+                </nav>
+              )}
+              <h1 className="mt-0.5 text-xl font-semibold leading-tight">
+                {title}
+              </h1>
+            </div>
+            {run && location.pathname === "/overview" && (
+              <p className="text-sm text-ink-faint">
+                Snapshot demo · {formatDate(run.snapshot_date)} ·{" "}
+                {run.total_products} products, {run.flagged_products} flagged
+              </p>
             )}
-            <h1 className="truncate text-lg font-semibold leading-6">
-              {title}
-            </h1>
           </div>
-          <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            <GlobalSearch />
-            <Notifications openItem={openItem} />
-            <AccountMenu />
-          </div>
-        </header>
-        <main
-          id="main"
-          tabIndex={-1}
-          className="min-w-0 flex-1 px-3 py-4 focus:outline-none sm:px-6 sm:py-6"
-        >
-          <div className="mx-auto max-w-[1400px]">
-            <Outlet />
-          </div>
-        </main>
-      </div>
+          <Outlet />
+        </div>
+      </main>
       <ItemDrawer />
     </div>
   );
@@ -345,20 +309,26 @@ function GlobalSearch() {
     setMobileOpen(false);
   }
 
-  const form = (
+  const searchForm = (isCompact: boolean) => (
     <form onSubmit={submit} role="search" className="relative w-full">
       <Search
-        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint"
+        className={
+          "pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 " +
+          (isCompact ? "text-ink-faint" : "text-ledger-300")
+        }
         aria-hidden
       />
-      <label htmlFor="global-search" className="sr-only">
+      <label
+        htmlFor={isCompact ? "compact-search" : "global-search"}
+        className="sr-only"
+      >
         Search products by name or SKU
       </label>
       <input
-        id="global-search"
+        id={isCompact ? "compact-search" : "global-search"}
         type="search"
         autoComplete="off"
-        className="field pl-9"
+        className={isCompact ? "field pl-9" : "nav-search-field"}
         placeholder="Search name or SKU"
         value={q}
         onChange={(e) => {
@@ -411,18 +381,18 @@ function GlobalSearch() {
 
   return (
     <div ref={ref}>
-      <div className="hidden w-56 md:block lg:w-72">{form}</div>
+      <div className="hidden w-48 md:block 2xl:w-56">{searchForm(false)}</div>
       <button
         type="button"
-        className="btn-ghost h-11 w-11 px-0 md:hidden"
+        className="nav-icon-button md:hidden"
         aria-label="Search products"
         onClick={() => setMobileOpen((v) => !v)}
       >
         <Search className="h-5 w-5" aria-hidden />
       </button>
       {mobileOpen && (
-        <div className="absolute left-0 right-0 top-16 z-40 border-b border-line bg-surface p-3 md:hidden">
-          {form}
+        <div className="absolute left-0 right-0 top-full z-40 border-b border-line bg-surface p-3 md:hidden">
+          {searchForm(true)}
         </div>
       )}
     </div>
@@ -442,7 +412,7 @@ function Notifications({ openItem }: { openItem: (id: number) => void }) {
     <div ref={ref} className="relative">
       <button
         type="button"
-        className="btn-ghost relative h-11 w-11 px-0"
+        className="nav-icon-button relative"
         aria-label={`High-priority alerts: ${urgent.length} unresolved`}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
@@ -525,22 +495,22 @@ function AccountMenu() {
     <div ref={ref} className="relative">
       <button
         type="button"
-        className="flex h-11 items-center gap-2 rounded px-1.5 transition-colors duration-150 hover:bg-paper"
+        className="flex h-11 items-center gap-2 rounded px-1.5 text-white transition-colors duration-150 hover:bg-white/10"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
         <span
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white"
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-nav-accent text-sm font-semibold text-ledger"
           aria-hidden
         >
           {initials}
         </span>
-        <span className="hidden text-left leading-tight xl:block">
-          <span className="block max-w-[160px] truncate text-sm font-medium">
+        <span className="hidden text-left leading-tight md:block min-[1280px]:hidden min-[1600px]:block">
+          <span className="block max-w-[100px] truncate text-sm font-medium">
             {user.full_name || user.email}
           </span>
-          <span className="block text-sm text-ink-faint">
+          <span className="block text-sm text-ledger-300">
             {ROLE_LABELS[user.role]}
           </span>
         </span>

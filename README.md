@@ -42,6 +42,14 @@ release files and audited main commit, then commits and pushes only
 does not merge the branch, and does not request a production deployment.
 Omit `--push` to prepare the review branch locally without publishing it.
 
+### Dashboard navigation
+
+The dashboard uses a midnight-navy (`#141C33`) horizontal navigation bar,
+with amber active-tab indicators and the existing cream data panels. All nine
+dashboard pages remain available subject to the existing role permissions.
+At intermediate widths, the tabs occupy a second header row; phones use an
+accessible menu. No detector, prediction, or backend behavior is changed.
+
 ### Operational intelligence features
 
 - **Recovery Tracker** (`/recovery`): authenticated, store-scoped manager checks,
