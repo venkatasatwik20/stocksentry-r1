@@ -46,6 +46,7 @@ cd FULL_CODE/backend && pip install -r requirements.txt && uvicorn app.main:app 
 python -m pytest -q                                                 # backend tests (STOCKSENTRY_TEST_DB_URL=postgresql://... runs them on PostgreSQL)
 # web app: frontend (in another terminal)
 cd FULL_CODE/frontend && npm ci && npm run dev                      # http://localhost:5173
+npm test && npm run typecheck                                       # frontend tests and type check
 ```
 
 On first start the API creates its tables (Alembic migrations in `FULL_CODE/backend/migrations/`) and loads the R1 bundle (`FULL_CODE/backend/r1_bundle`, 10 MB, built from the pack) in about a minute. GitHub Actions (`.github/workflows/checks.yml`) runs the backend tests on SQLite and PostgreSQL and the detector tests on every push; a manual run also downloads the pack and rebuilds the submission byte for byte. `.github/` is left out of the zip by `package_submission.py`, because the rules fix the zip's top level. Deployment (API on Render, frontend on Vercel) is in [`FULL_CODE/docs/DEPLOY.md`](FULL_CODE/docs/DEPLOY.md).
@@ -177,6 +178,8 @@ Accuracy: phantom 0.90, delisted 0.98, misplaced 0.42 (misplaced is often confus
 * The budget is respected (never more than 20 checks a day), and every flag carries a reason the manager can check against the chart and overrule.
 * Fairness across formats is reported: Express stores score lower (0.49 against 0.54 for Hypers), so managers there should expect more false alarms.
 * The model learned from 3 months of summer labels. Retrain after the festive season. Confidence is a ranking score that is roughly calibrated on dev (mean 0.49 against a measured precision of 0.52), not a guarantee.
+* **Known issues:** the landing page's product preview is a drawing, not live data. The rate limiter keeps its counts in memory, so with more than one API process each process counts on its own. The OSV vulnerability database could not be reached from our build machine, so dependency checks used pip-audit and npm audit only.
+* All settings come from environment variables; [`FULL_CODE/.env.example`](FULL_CODE/.env.example) lists every one with dummy values.
 * The free hosting tier sleeps when idle and does not keep data written there across restarts unless `STOCKSENTRY_DB_URL` points to PostgreSQL (see DEPLOY.md).
 
 ## 11. Project layout
@@ -194,6 +197,23 @@ FULL_CODE/
   data/         (not in git) put the pack's data files here
 ```
 
-## 12. AI use and credits
+## 12. AI use, third-party code and credits
 
-Built by team Ze2k26040 for ZENITH'26. Claude (Anthropic) was used to write code, tests and documentation drafts for both the original snapshot app and the R1 detector and merge. The team reviewed, ran and tested the output. All data is synthetic (TalentAP Mega Hackathon 2026); Saffron Retail Group and its brands are fictional.
+Built by team Ze2k26040 for ZENITH'26. All application code was written for this hackathon; no code was copied from past projects or other hackathons.
+
+**AI used inside the product:** no outside AI service or API. The detector trains two small LightGBM models on the pack's data on your machine; no pre-trained or downloaded models.
+
+**AI coding assistant:** Claude Code (Anthropic, Claude Opus models) helped write code, tests and documentation drafts for the snapshot app, the R1 detector, the web app redesign and the security review. The team reviewed, ran and tested all of it.
+
+**Provided by the organisers, unchanged:** `FULL_CODE/detector/tools/evaluate.py` and `baseline.py`, and the synthetic data pack (TalentAP Mega Hackathon 2026). Saffron Retail Group and its brands are fictional.
+
+**Open-source libraries (installed from the lockfiles, not copied in):**
+
+| Part | Libraries | Licences |
+|---|---|---|
+| Detector | numpy, pandas, pyarrow, LightGBM, matplotlib, pytest | BSD-3, BSD-3, Apache-2.0, MIT, PSF-based, MIT |
+| Backend | FastAPI, Uvicorn, SQLAlchemy, Alembic, Pydantic, PyJWT, python-multipart, psycopg, httpx | MIT, BSD-3, MIT, MIT, MIT, MIT, Apache-2.0, LGPL-3.0, BSD-3 |
+| Frontend | React, React Router, Recharts, lucide-react, GSAP, Vite, Tailwind CSS, Vitest, Testing Library | MIT, MIT, MIT, ISC, GSAP Standard License (free), MIT, MIT, MIT, MIT |
+| Fonts | Red Hat Display, Red Hat Text, IBM Plex Mono (Fontsource) | SIL Open Font License 1.1 |
+
+No starter template was used: the frontend was set up with Vite's standard React and TypeScript configuration.

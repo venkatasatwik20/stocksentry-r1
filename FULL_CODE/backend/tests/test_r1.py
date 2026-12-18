@@ -73,7 +73,7 @@ def test_chart_series_hides_test_labels_and_shows_dev_labels(anon):
     assert len(r["points"]) == 60 and r["labels"] == [] and r["flags"]
     dev_item = anon.get("/api/r1/stores/STR-BFPW/lists/2026-08-10").json()["items"][0]
     d = anon.get(f"/api/r1/stores/STR-BFPW/skus/{dev_item['sku_id']}/series", params={"end": "2026-08-10"}).json()
-    assert all(l["label_type"] in ("phantom", "misplaced", "delisted") for l in d["labels"])
+    assert all(lab["label_type"] in ("phantom", "misplaced", "delisted") for lab in d["labels"])
 
 
 def test_reports_are_served(anon):
