@@ -138,7 +138,7 @@ export function InventoryTable({
               return (
                 <tr
                   key={i.id}
-                  className={`border-b border-line transition-colors duration-150 last:border-0 hover:bg-paper/40 ${i.priority === "High" && i.alert?.status !== "resolved" ? "shadow-[inset_3px_0_0_#A1342A]" : ""}`}
+                  className={`border-b border-line transition-colors duration-150 last:border-0 hover:bg-paper/40 ${i.priority === "High" && i.alert?.status !== "resolved" ? "shadow-[inset_3px_0_0_#B4312A]" : ""}`}
                 >
                   <td className="max-w-[280px] px-3 py-2.5">
                     <p className="truncate font-medium" title={i.product_name}>{i.product_name}</p>
@@ -192,7 +192,7 @@ export function InventoryTable({
               <button
                 type="button"
                 onClick={() => openItem(i.id)}
-                className={`block w-full px-4 py-3 text-left hover:bg-paper ${i.priority === "High" && i.alert?.status !== "resolved" ? "shadow-[inset_3px_0_0_#A1342A]" : ""}`}
+                className={`block w-full px-4 py-3 text-left hover:bg-paper ${i.priority === "High" && i.alert?.status !== "resolved" ? "shadow-[inset_3px_0_0_#B4312A]" : ""}`}
               >
                 <span className="flex items-start justify-between gap-3">
                   <span className="min-w-0">

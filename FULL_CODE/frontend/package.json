@@ -12,7 +12,8 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@fontsource-variable/familjen-grotesk": "^5.3.1",
+    "@fontsource-variable/red-hat-display": "^5.3.1",
+    "@fontsource-variable/red-hat-text": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.1.0",
     "@gsap/react": "^2.1.2",
     "gsap": "^3.15.1",

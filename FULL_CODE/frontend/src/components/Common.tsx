@@ -10,13 +10,13 @@ export function Logo({ compact = false, tone = "dark" }: { compact?: boolean; to
     <span className="flex items-center gap-2.5">
       {/* Three shelf rows; the middle one has a gap that is "on record" but not there. */}
       <svg viewBox="0 0 32 32" className="h-7 w-7 shrink-0" aria-hidden>
-        <rect width="32" height="32" rx="6" fill="#F5E8D0" />
-        <rect x="7" y="8" width="18" height="4" rx="1" fill="#062B8A" />
-        <rect x="7" y="14" width="10" height="4" rx="1" fill="#062B8A" />
-        <rect x="18.5" y="14.5" width="6" height="3" rx="0.5" fill="none" stroke="#A1342A" strokeWidth="1.1" strokeDasharray="1.6 1" />
-        <rect x="7" y="20" width="18" height="4" rx="1" fill="#062B8A" />
+        <rect width="32" height="32" rx="6" fill="#F7941D" />
+        <rect x="7" y="8" width="18" height="4" rx="1" fill="#1F2B4D" />
+        <rect x="7" y="14" width="10" height="4" rx="1" fill="#1F2B4D" />
+        <rect x="18.5" y="14.5" width="6" height="3" rx="0.5" fill="none" stroke="#FFFFFF" strokeWidth="1.2" strokeDasharray="1.6 1" />
+        <rect x="7" y="20" width="18" height="4" rx="1" fill="#1F2B4D" />
       </svg>
-      {!compact && <span className={`text-[17px] font-semibold tracking-[-0.01em] ${tone === "dark" ? "text-white" : "text-ink"}`}>StockSentry</span>}
+      {!compact && <span className={`font-display text-[18px] font-semibold tracking-[-0.02em] ${tone === "dark" ? "text-white" : "text-ink"}`}>StockSentry</span>}
     </span>
   );
 }
@@ -97,7 +97,7 @@ export function ConfirmDialog({
   }, [open, pending, onCancel]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b1430]/45 p-4" onClick={() => !pending && onCancel()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#141c33]/45 p-4" onClick={() => !pending && onCancel()}>
       <div
         role="alertdialog"
         aria-modal="true"

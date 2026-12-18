@@ -1,4 +1,5 @@
-@import "@fontsource-variable/familjen-grotesk/wght.css";
+@import "@fontsource-variable/red-hat-display/wght.css";
+@import "@fontsource-variable/red-hat-text/wght.css";
 @import "@fontsource/ibm-plex-mono/400.css";
 
 @tailwind base;
@@ -20,17 +21,17 @@
     font-variant-numeric: tabular-nums;
   }
   :focus-visible {
-    outline: 2px solid #062b8a;
+    outline: 2px solid #1f2b4d;
     outline-offset: 2px;
   }
   .on-dark :focus-visible {
-    outline-color: #f5e8d0;
+    outline-color: #f7941d;
   }
   h1,
   h2,
   h3 {
-    @apply text-ink;
-    letter-spacing: -0.01em;
+    @apply font-display text-ink;
+    letter-spacing: -0.015em;
   }
   button,
   [role="button"],
@@ -63,10 +64,10 @@
     }
   }
   .btn-primary {
-    @apply btn border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark;
+    @apply btn border-signal bg-signal font-semibold text-ink hover:border-signal-dark hover:bg-signal-dark;
   }
   .btn-secondary {
-    @apply btn border-line-strong bg-surface text-ink hover:border-ink-faint hover:bg-white;
+    @apply btn border-line-strong bg-surface text-ink hover:border-ink hover:bg-white;
   }
   .btn-danger {
     @apply btn border-critical bg-surface text-critical hover:bg-critical-tint;
@@ -81,16 +82,16 @@
     @apply mb-1.5 block text-sm font-medium text-ink-soft;
   }
   .panel {
-    @apply rounded-md border border-line bg-surface;
+    @apply rounded-md border border-line bg-surface shadow-lift;
   }
   .panel-head {
     @apply flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 sm:px-5;
   }
   .panel-title {
-    @apply text-md font-semibold text-ink;
+    @apply font-display text-md font-semibold text-ink;
   }
   .link {
-    @apply font-medium text-brand underline decoration-brand/30 underline-offset-[3px] transition-colors duration-150 hover:decoration-brand;
+    @apply font-medium text-brand underline decoration-signal decoration-2 underline-offset-[4px] transition-colors duration-150 hover:text-ink hover:decoration-signal-dark;
   }
   .sku {
     @apply font-mono text-sm text-ink-soft;
@@ -101,22 +102,32 @@
   }
   /* Segmented control (tabs, density, filters). One look everywhere. */
   .seg {
-    @apply inline-flex max-w-full overflow-x-auto rounded border border-line-strong bg-white p-0.5;
+    @apply inline-flex max-w-full overflow-x-auto rounded-full border border-line bg-paper p-1;
   }
   .seg-item {
-    @apply flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-sm px-3 text-sm font-medium text-ink-soft transition-colors duration-150 hover:bg-paper hover:text-ink;
+    @apply flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-ink-soft transition-colors duration-150 hover:bg-white hover:text-ink;
   }
   .seg-item[aria-selected="true"],
   .seg-item[aria-checked="true"],
   .seg-item[aria-pressed="true"] {
     @apply bg-brand text-white hover:bg-brand hover:text-white;
   }
+  /* Controls inside the dark top bar. */
+  .topbar .btn-ghost {
+    @apply text-white hover:bg-white/10 hover:text-white;
+  }
+  .topbar .field {
+    @apply border-white/15 bg-white/10 text-white placeholder:text-ledger-300 hover:border-white/30 focus:border-signal focus:ring-signal/30;
+  }
+  .topbar form svg {
+    @apply text-ledger-300;
+  }
   /* Data table base: header row on a quiet ground, hairline rows. */
   .data-table {
     @apply w-full border-collapse text-left;
   }
   .data-table thead {
-    @apply border-b border-line bg-paper/50 text-sm text-ink-soft;
+    @apply border-b border-line bg-paper text-sm text-ink-soft;
   }
   .data-table th {
     @apply whitespace-nowrap px-3 py-2 font-medium;

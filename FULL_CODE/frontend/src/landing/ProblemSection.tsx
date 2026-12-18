@@ -130,7 +130,7 @@ function SystemShelf() {
       {Array.from({ length: SLOTS }).map((_, i) => (
         <rect key={i} x={14 + i * 56} y={14} width={44} height={56} rx={3} fill="#E1E6F3" />
       ))}
-      <rect x={0} y={72} width={300} height={8} rx={2} fill="#C3CCE4" />
+      <rect x={0} y={72} width={300} height={8} rx={2} fill="#B7BED0" />
     </svg>
   );
 }
@@ -142,18 +142,18 @@ function Shelf() {
         const x = 14 + i * 56;
         return (
           <g key={i}>
-            <rect x={x} y={14} width={44} height={56} rx={3} fill="none" stroke="#A1342A" strokeWidth={1.5} strokeDasharray="5 4" />
-            <rect data-shelf-item x={x} y={14} width={44} height={56} rx={3} fill="#062B8A" />
+            <rect x={x} y={14} width={44} height={56} rx={3} fill="none" stroke="#B4312A" strokeWidth={1.5} strokeDasharray="5 4" />
+            <rect data-shelf-item x={x} y={14} width={44} height={56} rx={3} fill="#1F2B4D" />
           </g>
         );
       })}
-      <rect x={0} y={72} width={300} height={8} rx={2} fill="#111A33" />
+      <rect x={0} y={72} width={300} height={8} rx={2} fill="#1F2B4D" />
     </svg>
   );
 }
 
 function Outcome({ tone, condition, finding, action }: { tone: "info" | "critical"; condition: string; finding: string; action: string }) {
-  const color = tone === "info" ? "#1D615C" : "#A1342A";
+  const color = tone === "info" ? "#1E6A72" : "#B4312A";
   return (
     <div className="rounded-md border border-line bg-paper p-5">
       <p className="text-sm text-ink-soft">If: {condition}</p>

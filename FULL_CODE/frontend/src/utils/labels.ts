@@ -39,22 +39,22 @@ export const FINDING_HELP: Record<Finding, string> = {
 //   critical: stock may be physically missing    warning: records disagree
 //   action:   stock exists, move it               neutral / healthy
 export const FINDING_COLORS: Record<Finding, string> = {
-  phantom_stock_out: "#A1342A",
-  unaccounted_stock: "#A1342A",
-  record_error: "#9A5A12",
-  ledger_anomaly: "#9A5A12",
-  replenish_shelf: "#1D615C",
-  low_shelf: "#1D615C",
+  phantom_stock_out: "#B4312A",
+  unaccounted_stock: "#B4312A",
+  record_error: "#C77A0A",
+  ledger_anomaly: "#C77A0A",
+  replenish_shelf: "#1E6A72",
+  low_shelf: "#1E6A72",
   true_stock_out: "#6A6F80",
-  healthy: "#2E6A3E",
+  healthy: "#2F7045",
 };
 
 // Priority is ordinal, so it uses one warm ramp, darkest = most urgent.
 // Values checked with the dataviz palette validator (adjacent CVD dE >= 16).
 export const PRIORITY_COLORS: Record<Exclude<Priority, "None">, string> = {
-  High: "#8E2F25",
-  Medium: "#C9703F",
-  Low: "#E3B57A",
+  High: "#B4312A",
+  Medium: "#F7941D",
+  Low: "#B7BED0",
 };
 
 export const STATUS_LABELS: Record<AlertStatus, string> = {

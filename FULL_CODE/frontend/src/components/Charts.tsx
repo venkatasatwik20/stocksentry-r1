@@ -7,7 +7,7 @@ import type { CountBucket, Finding, Run, Summary } from "../types";
 import { formatMoney, formatNumber, formatShortDate } from "../utils/format";
 import { FINDING_COLORS, FINDING_HELP, PRIORITY_COLORS } from "../utils/labels";
 
-const AXIS = { fontSize: 13, fill: "#5A6074" };
+const AXIS = { fontSize: 13, fill: "#5F6680" };
 
 function TooltipBox({ title, rows }: { title: string; rows: [string, string, string?][] }) {
   return (
@@ -104,8 +104,8 @@ export function TrendChart({ runs, currency, compact = false }: { runs: Run[]; c
           <div className={compact ? "h-[132px]" : "h-56"} role="img" aria-label={`${METRICS.find((m) => m.key === metric)!.label} per weekly snapshot`}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data} margin={{ top: 18, right: 8, left: 0, bottom: 0 }} barCategoryGap="28%">
-                <CartesianGrid vertical={false} stroke="#E4DDD0" />
-                <XAxis dataKey="date" tick={AXIS} axisLine={{ stroke: "#C2B8A6" }} tickLine={false} />
+                <CartesianGrid vertical={false} stroke="#E6E5E0" />
+                <XAxis dataKey="date" tick={AXIS} axisLine={{ stroke: "#CFCDC6" }} tickLine={false} />
                 <YAxis
                   tick={AXIS}
                   axisLine={false}
@@ -144,7 +144,7 @@ export function TrendChart({ runs, currency, compact = false }: { runs: Run[]; c
                       dataKey={k}
                       stackId="p"
                       fill={PRIORITY_COLORS[k]}
-                      stroke="#FBF9F5"
+                      stroke="#FFFFFF"
                       strokeWidth={2}
                       maxBarSize={44}
                       isAnimationActive={false}
@@ -152,11 +152,11 @@ export function TrendChart({ runs, currency, compact = false }: { runs: Run[]; c
                     />
                   ))
                 ) : (
-                  <Bar dataKey={metric} fill="#2A3150" maxBarSize={44} radius={[3, 3, 0, 0]} isAnimationActive={false}>
+                  <Bar dataKey={metric} fill="#1F2B4D" maxBarSize={44} radius={[3, 3, 0, 0]} isAnimationActive={false}>
                     <LabelList
                       dataKey={metric}
                       position="top"
-                      style={{ fontSize: 13, fill: "#454C63" }}
+                      style={{ fontSize: 13, fill: "#4A5470" }}
                       formatter={(v: number) => (metric === "value" ? formatMoney(v, currency, true) : formatNumber(v))}
                     />
                   </Bar>
@@ -193,7 +193,7 @@ export function PriorityChart({ priorities, compact = false }: { priorities: Cou
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} layout="vertical" margin={{ top: 0, right: 36, left: 0, bottom: 0 }} barCategoryGap="22%">
             <XAxis type="number" hide allowDecimals={false} />
-            <YAxis type="category" dataKey="label" tick={{ ...AXIS, fill: "#111A33", fontSize: 13 }} axisLine={false} tickLine={false} width={64} />
+            <YAxis type="category" dataKey="label" tick={{ ...AXIS, fill: "#1F2B4D", fontSize: 13 }} axisLine={false} tickLine={false} width={64} />
             <Tooltip
               cursor={{ fill: "rgba(6,43,138,0.05)" }}
               content={({ active, payload }) =>
@@ -216,7 +216,7 @@ export function PriorityChart({ priorities, compact = false }: { priorities: Cou
               {data.map((d) => (
                 <Cell key={d.key} fill={d.fill} />
               ))}
-              <LabelList dataKey="count" position="right" style={{ fontSize: 13, fill: "#111A33", fontWeight: 500 }} />
+              <LabelList dataKey="count" position="right" style={{ fontSize: 13, fill: "#1F2B4D", fontWeight: 500 }} />
             </Bar>
           </BarChart>
         </ResponsiveContainer>

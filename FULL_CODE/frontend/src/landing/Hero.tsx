@@ -85,7 +85,7 @@ function ProductPreview() {
           </span>
           <span className="hidden text-sm text-ledger-300 sm:inline">Overview</span>
         </div>
-        <span className="whitespace-nowrap rounded-sm bg-amber-fill/20 px-2 py-0.5 text-xs font-medium text-[#F5E8D0]">Synthetic demo data</span>
+        <span className="whitespace-nowrap rounded-sm bg-amber-fill/20 px-2 py-0.5 text-xs font-medium text-[#F7941D]">Synthetic demo data</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-[52px_1fr]">

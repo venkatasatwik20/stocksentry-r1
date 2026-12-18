@@ -400,7 +400,7 @@ function CheckDrawer({
   }, [storeId, flag.sku_id, day]);
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-[#0b1430]/35" onClick={onClose}>
+    <div className="fixed inset-0 z-40 flex justify-end bg-[#141c33]/35" onClick={onClose}>
       <aside
         ref={panelRef}
         role="dialog"
@@ -472,17 +472,17 @@ function ShelfChart({ series, error }: { series: ShelfSeries | null; error: stri
       <div className="mt-2 h-48" aria-hidden>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={pts} margin={{ top: 6, right: 4, left: -18, bottom: 0 }}>
-            <CartesianGrid stroke="#E4DDD0" vertical={false} />
-            <XAxis dataKey="date" tickFormatter={(d: string) => d.slice(5)} tick={{ fill: "#5A6074", fontSize: 13 }} minTickGap={28} axisLine={{ stroke: "#C2B8A6" }} tickLine={false} />
-            <YAxis tick={{ fill: "#5A6074", fontSize: 13 }} axisLine={false} tickLine={false} allowDecimals={false} />
-            <Tooltip labelFormatter={(d) => formatDate(String(d))} cursor={{ fill: "rgba(6,43,138,.05)" }} />
-            <Bar dataKey="units_sold" name="Units sold" fill="#2A3150" barSize={4} />
-            <Line dataKey="on_hand_eod" name="System stock" type="stepAfter" stroke="#A1342A" strokeWidth={2} dot={false} />
+            <CartesianGrid stroke="#E6E5E0" vertical={false} />
+            <XAxis dataKey="date" tickFormatter={(d: string) => d.slice(5)} tick={{ fill: "#5F6680", fontSize: 13 }} minTickGap={28} axisLine={{ stroke: "#CFCDC6" }} tickLine={false} />
+            <YAxis tick={{ fill: "#5F6680", fontSize: 13 }} axisLine={false} tickLine={false} allowDecimals={false} />
+            <Tooltip labelFormatter={(d) => formatDate(String(d))} cursor={{ fill: "rgba(31,43,77,.05)" }} />
+            <Bar dataKey="units_sold" name="Units sold" fill="#1F2B4D" barSize={4} />
+            <Line dataKey="on_hand_eod" name="System stock" type="stepAfter" stroke="#B4312A" strokeWidth={2} dot={false} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
       <p className="mt-1 flex gap-4 text-sm text-ink-faint">
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 bg-[#2A3150]" aria-hidden /> Units sold</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 bg-[#1F2B4D]" aria-hidden /> Units sold</span>
         <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-critical" aria-hidden /> System stock</span>
       </p>
     </section>
