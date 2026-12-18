@@ -14,6 +14,9 @@ const Landing = lazy(() =>
 const DemoPage = lazy(() =>
   import("./pages/Landing").then((m) => ({ default: m.DemoPage })),
 );
+const Products = lazy(() =>
+  import("./pages/Products").then((m) => ({ default: m.Products })),
+);
 const Overview = lazy(() =>
   import("./pages/Overview").then((m) => ({ default: m.Overview })),
 );
@@ -87,6 +90,7 @@ export default function App() {
                 element={<Suspense fallback={null}>{<SignIn />}</Suspense>}
               />
               <Route element={<AppLayout />}>
+                <Route path="products" element={page(<Products />)} />
                 <Route path="overview" element={page(<Overview />)} />
                 <Route path="inventory" element={page(<Inventory />)} />
                 <Route path="shelf-checks" element={page(<ShelfChecks />)} />

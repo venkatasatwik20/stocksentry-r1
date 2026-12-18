@@ -43,10 +43,13 @@ records when restarted; use persistent PostgreSQL for production data.
 ### Dashboard navigation
 
 The dashboard uses a midnight-navy (`#141C33`) horizontal navigation bar,
-with amber active-tab indicators and the existing cream data panels. All nine
+with amber active-tab indicators and the existing cream data panels. All ten
 dashboard pages remain available subject to the existing role permissions.
 At intermediate widths, the tabs occupy a second header row; phones use an
 accessible menu. No detector, prediction, or backend behavior is changed.
+
+The Products page from the previously deployed branch is retained, including
+category views, search and product-history charts.
 
 ### Operational intelligence features
 
@@ -257,7 +260,7 @@ FULL_CODE/
 
 ## 12. AI use and credits
 
-Built by team Ze2k26040 for ZENITH'26. The team confirmed the original snapshot application was also developed specifically for this hackathon, not reused from an earlier project. Claude (Anthropic) was used to write code, tests and documentation drafts for both the original snapshot app and the R1 detector and merge. ChatGPT (OpenAI) assisted with the final code audit, security and packaging corrections, documentation and local smoke tests. The team should review the corrected source before submission. No LLM is used by the detector at runtime. All data is synthetic (TalentAP Mega Hackathon 2026); Saffron Retail Group and its brands are fictional.
+Built by team Ze2k26040 for ZENITH'26. The team confirmed the original snapshot application was also developed specifically for this hackathon, not reused from an earlier project. Claude (Anthropic) was used to write code, tests and documentation drafts for both the original snapshot app and the R1 detector and merge. ChatGPT (OpenAI) assisted with the final code audit, security and packaging corrections, documentation, operational analytics, navigation, local smoke tests and reconciliation of the production deployment branch. The team should review the corrected source before submission. No LLM is used by the detector at runtime. All data is synthetic (TalentAP Mega Hackathon 2026); Saffron Retail Group and its brands are fictional.
 
 ### Third-party components
 

@@ -49,6 +49,7 @@ export function LandingFooter() {
         </div>
         <FooterCol title="Product">
           <FooterLink to="/shelf-checks">Daily shelf checks</FooterLink>
+          <FooterLink to="/products">Products</FooterLink>
           <FooterLink to="/overview">Snapshot dashboard</FooterLink>
           <FooterLink to="/alerts">Alerts</FooterLink>
           <FooterLink to="/detection">Detection Centre</FooterLink>

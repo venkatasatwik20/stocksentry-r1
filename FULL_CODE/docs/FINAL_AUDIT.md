@@ -110,3 +110,13 @@ verified held-out development metrics, distinguishing the separate snapshot demo
 The one-time source-archive updater and its outdated manifest are removed because
 GitHub is now the source of truth. The detector and prediction files are unchanged.
 Production deployment must be verified separately after both hosts are updated.
+
+The production Vercel deployment was based on the separate `final-fixes`
+branch. Its Products page, product-history charts, synthetic product names,
+and API exception handling were integrated into this reviewed release rather
+than overwritten. The navy horizontal navigation and both R1 analytics pages
+are retained. The combined frontend passed 36 tests, TypeScript typecheck,
+ESLint, focused formatting and a production build. All five required CI
+checks for the preceding review commit passed; CI for the combined commit
+must also pass before promoting it. Sample product names changed but the
+inventory quantities, model features and official prediction CSV did not.

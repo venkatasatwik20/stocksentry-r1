@@ -31,12 +31,12 @@ afterEach(() => {
 });
 
 describe("dashboard navigation", () => {
-  it("keeps all nine pages and updates the active navigation link", () => {
+  it("keeps all ten pages and updates the active navigation link", () => {
     dashboard();
     const nav = within(
       screen.getByRole("navigation", { name: "Main navigation" }),
     );
-    expect(nav.getAllByRole("link")).toHaveLength(9);
+    expect(nav.getAllByRole("link")).toHaveLength(10);
     expect(
       nav.getByRole("link", { name: "Overview" }).getAttribute("aria-current"),
     ).toBe("page");
@@ -57,7 +57,7 @@ describe("dashboard navigation", () => {
     const nav = within(
       screen.getByRole("navigation", { name: "Mobile navigation" }),
     );
-    expect(nav.getAllByRole("link")).toHaveLength(9);
+    expect(nav.getAllByRole("link")).toHaveLength(10);
     expect(nav.getByRole("link", { name: "Recovery tracker" })).toBeTruthy();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(

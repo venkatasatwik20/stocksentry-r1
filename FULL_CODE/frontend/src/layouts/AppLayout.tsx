@@ -36,6 +36,7 @@ const NAV_GROUPS = [
   {
     label: "Monitor",
     links: [
+      { to: "/products", label: "Products", icon: Package },
       { to: "/overview", label: "Overview", icon: LayoutGrid },
       { to: "/shelf-checks", label: "Shelf checks", icon: ClipboardCheck },
       { to: "/recovery", label: "Recovery tracker", icon: Activity },

@@ -3,8 +3,19 @@ import { useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import { useInventoryData } from "../hooks/useInventoryData";
 import { usePersistentState } from "../hooks/usePersistentState";
-import { ActionGate, PageIntro, PageSkeleton, Panel, ProductId } from "../components/Common";
-import { FindingTag, PriorityBadge, StatusBadge, ChangeTag } from "../components/Badges";
+import {
+  ActionGate,
+  PageIntro,
+  PageSkeleton,
+  Panel,
+  ProductId,
+} from "../components/Common";
+import {
+  FindingTag,
+  PriorityBadge,
+  StatusBadge,
+  ChangeTag,
+} from "../components/Badges";
 import { EmptyState, LoadError } from "./EmptyState";
 import type { AlertStatus, Priority } from "../types";
 import { formatDateTime, formatNumber } from "../utils/format";
@@ -23,8 +34,14 @@ const PRIORITIES: Exclude<Priority, "None">[] = ["High", "Medium", "Low"];
 export function Alerts() {
   const { items, summary, loading, error, openItem } = useInventoryData();
   const [params, setParams] = useSearchParams();
-  const [status, setStatus] = usePersistentState<StatusFilter>("alerts.status", "unresolved");
-  const [priorities, setPriorities] = usePersistentState<Priority[]>("alerts.priorities", []);
+  const [status, setStatus] = usePersistentState<StatusFilter>(
+    "alerts.status",
+    "unresolved",
+  );
+  const [priorities, setPriorities] = usePersistentState<Priority[]>(
+    "alerts.priorities",
+    [],
+  );
   const [query, setQuery] = usePersistentState("alerts.q", "");
 
   useEffect(() => {
@@ -38,7 +55,13 @@ export function Alerts() {
 
   const alerts = useMemo(() => items.filter((i) => i.alert), [items]);
   const counts = useMemo(() => {
-    const c: Record<StatusFilter, number> = { unresolved: 0, open: 0, investigating: 0, resolved: 0, all: alerts.length };
+    const c: Record<StatusFilter, number> = {
+      unresolved: 0,
+      open: 0,
+      investigating: 0,
+      resolved: 0,
+      all: alerts.length,
+    };
     alerts.forEach((a) => {
       c[a.alert!.status] += 1;
       if (a.alert!.status !== "resolved") c.unresolved += 1;
@@ -50,9 +73,14 @@ export function Alerts() {
     const t = query.trim().toLowerCase();
     return alerts.filter((i) => {
       const s = i.alert!.status;
-      const statusOk = status === "all" || (status === "unresolved" ? s !== "resolved" : s === status);
+      const statusOk =
+        status === "all" ||
+        (status === "unresolved" ? s !== "resolved" : s === status);
       const prioOk = priorities.length === 0 || priorities.includes(i.priority);
-      const textOk = !t || i.product_name.toLowerCase().includes(t) || i.product_id.toLowerCase().includes(t);
+      const textOk =
+        !t ||
+        i.product_name.toLowerCase().includes(t) ||
+        i.product_id.toLowerCase().includes(t);
       return statusOk && prioOk && textOk;
     });
   }, [alerts, status, priorities, query]);
@@ -62,19 +90,30 @@ export function Alerts() {
   if (!summary?.has_data) return <EmptyState />;
 
   const togglePriority = (p: Priority) =>
-    setPriorities((cur) => (cur.includes(p) ? cur.filter((x) => x !== p) : [...cur, p]));
+    setPriorities((cur) =>
+      cur.includes(p) ? cur.filter((x) => x !== p) : [...cur, p],
+    );
 
   return (
     <div className="space-y-4 sm:space-y-5">
       <PageIntro>
-        Each alert is a possible discrepancy until someone checks the store. Start an investigation, count the locations,
-        then resolve it with what the count showed. A resolved alert can be reopened.
+        Each alert is a possible discrepancy until someone checks the store.
+        Start an investigation, count the locations, then resolve it with what
+        the count showed. A resolved alert can be reopened.
       </PageIntro>
       <ActionGate action="updateAlert" />
 
-      <Panel title="Alerts" description={`${shown.length} shown`} bodyClassName="">
+      <Panel
+        title="Alerts"
+        description={`${shown.length} shown`}
+        bodyClassName=""
+      >
         <div className="space-y-3 border-b border-line px-4 py-3 sm:px-5">
-          <div role="tablist" aria-label="Alert status" className="seg max-w-full overflow-x-auto">
+          <div
+            role="tablist"
+            aria-label="Alert status"
+            className="seg max-w-full overflow-x-auto"
+          >
             {STATUS_TABS.map((t) => (
               <button
                 key={t.key}
@@ -91,26 +130,51 @@ export function Alerts() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative min-w-[220px] flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" aria-hidden />
-              <label htmlFor="alert-search" className="sr-only">Search alerts by product</label>
-              <input id="alert-search" type="search" className="field pl-9" placeholder="Search product or SKU" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint"
+                aria-hidden
+              />
+              <label htmlFor="alert-search" className="sr-only">
+                Search alerts by product
+              </label>
+              <input
+                id="alert-search"
+                type="search"
+                className="field pl-9"
+                placeholder="Search product or SKU"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
             </div>
             <fieldset className="flex flex-wrap items-center gap-2">
               <legend className="sr-only">Priority</legend>
-              <span className="text-sm text-ink-soft" aria-hidden>Priority</span>
+              <span className="text-sm text-ink-soft" aria-hidden>
+                Priority
+              </span>
               {PRIORITIES.map((p) => (
                 <label
                   key={p}
                   className={`flex min-h-[40px] cursor-pointer items-center gap-2 rounded border px-3 text-base transition-colors duration-150 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand ${
-                    priorities.includes(p) ? "border-brand bg-brand text-white" : "border-line-strong bg-white text-ink hover:bg-paper"
+                    priorities.includes(p)
+                      ? "border-brand bg-brand text-white"
+                      : "border-line-strong bg-white text-ink hover:bg-paper"
                   }`}
                 >
-                  <input type="checkbox" className="sr-only" checked={priorities.includes(p)} onChange={() => togglePriority(p)} />
+                  <input
+                    type="checkbox"
+                    className="sr-only"
+                    checked={priorities.includes(p)}
+                    onChange={() => togglePriority(p)}
+                  />
                   {p}
                 </label>
               ))}
               {priorities.length > 0 && (
-                <button type="button" className="link text-sm" onClick={() => setPriorities([])}>
+                <button
+                  type="button"
+                  className="link text-sm"
+                  onClick={() => setPriorities([])}
+                >
                   Any priority
                 </button>
               )}
@@ -122,7 +186,15 @@ export function Alerts() {
           <div className="px-5 py-10 text-center">
             <p className="text-ink">No alerts match these filters.</p>
             {status !== "all" && (
-              <button type="button" className="link mt-1 text-sm" onClick={() => { setStatus("all"); setPriorities([]); setQuery(""); }}>
+              <button
+                type="button"
+                className="link mt-1 text-sm"
+                onClick={() => {
+                  setStatus("all");
+                  setPriorities([]);
+                  setQuery("");
+                }}
+              >
                 Show all {alerts.length} alerts
               </button>
             )}
@@ -133,7 +205,9 @@ export function Alerts() {
               <li
                 key={i.id}
                 className={`grid gap-x-6 gap-y-2 px-4 py-3 sm:px-5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.6fr)_auto] md:items-center ${
-                  i.priority === "High" && i.alert!.status !== "resolved" ? "shadow-[inset_3px_0_0_#A1342A]" : ""
+                  i.priority === "High" && i.alert!.status !== "resolved"
+                    ? "shadow-[inset_3px_0_0_#B4312A]"
+                    : ""
                 }`}
               >
                 <div className="min-w-0">
@@ -148,23 +222,39 @@ export function Alerts() {
                 </div>
                 <div className="min-w-0 text-sm text-ink-soft">
                   <p className="num mb-1 text-ink">
-                    Record {formatNumber(i.recorded_stock)}, expected {formatNumber(i.expected_stock)}, counted {formatNumber(i.physical_stock)}
+                    Record {formatNumber(i.recorded_stock)}, expected{" "}
+                    {formatNumber(i.expected_stock)}, counted{" "}
+                    {formatNumber(i.physical_stock)}
                   </p>
                   {i.alert!.status === "resolved" && i.alert!.resolution ? (
                     <p>
-                      <span className="font-medium text-ink">{RESOLUTION_LABELS[i.alert!.resolution]}.</span>{" "}
+                      <span className="font-medium text-ink">
+                        {RESOLUTION_LABELS[i.alert!.resolution]}.
+                      </span>{" "}
                       {i.alert!.note}
                     </p>
                   ) : (
                     <p>{i.recommended_action}</p>
                   )}
-                  {i.alert!.status !== "open" && <p className="mt-0.5 text-ink-faint">Updated {formatDateTime(i.alert!.updated_at)}</p>}
+                  {i.alert!.status !== "open" && (
+                    <p className="mt-0.5 text-ink-faint">
+                      Updated {formatDateTime(i.alert!.updated_at)}
+                    </p>
+                  )}
                 </div>
                 <div className="flex flex-wrap items-center gap-3 md:justify-end">
                   <PriorityBadge priority={i.priority} score={i.score} />
                   <StatusBadge status={i.alert!.status} />
-                  <button type="button" className="btn-secondary min-h-[36px]" onClick={() => openItem(i.id)}>
-                    {i.alert!.status === "open" ? "Investigate" : i.alert!.status === "investigating" ? "Resolve" : "View"}
+                  <button
+                    type="button"
+                    className="btn-secondary min-h-[36px]"
+                    onClick={() => openItem(i.id)}
+                  >
+                    {i.alert!.status === "open"
+                      ? "Investigate"
+                      : i.alert!.status === "investigating"
+                        ? "Resolve"
+                        : "View"}
                     <span className="sr-only"> {i.product_name}</span>
                   </button>
                 </div>

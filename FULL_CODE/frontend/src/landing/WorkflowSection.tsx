@@ -39,14 +39,32 @@ export function WorkflowSection() {
         gsap.fromTo(
           "[data-rail-fill='x']",
           { scaleX: 0 },
-          { scaleX: 1, ease: "none", scrollTrigger: { trigger: "[data-steps]", start: "top 80%", end: "bottom 60%", scrub: 0.5 } },
+          {
+            scaleX: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: "[data-steps]",
+              start: "top 80%",
+              end: "bottom 60%",
+              scrub: 0.5,
+            },
+          },
         );
       });
       mm.add("(max-width: 1023px)", () => {
         gsap.fromTo(
           "[data-rail-fill='y']",
           { scaleY: 0 },
-          { scaleY: 1, ease: "none", scrollTrigger: { trigger: "[data-steps]", start: "top 75%", end: "bottom 55%", scrub: 0.5 } },
+          {
+            scaleY: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: "[data-steps]",
+              start: "top 75%",
+              end: "bottom 55%",
+              scrub: 0.5,
+            },
+          },
         );
       });
       return () => mm.revert();
@@ -55,37 +73,65 @@ export function WorkflowSection() {
   );
 
   return (
-    <section ref={root} id="how" aria-labelledby="how-title" className="scroll-mt-20 bg-ledger text-white">
+    <section
+      ref={root}
+      id="how"
+      aria-labelledby="how-title"
+      className="scroll-mt-20 bg-ledger text-white"
+    >
       <div className="mx-auto max-w-[1200px] px-5 py-16 sm:px-8 lg:py-24">
         <div className="max-w-2xl">
-          <h2 id="how-title" className="font-display text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.05] text-white">
+          <h2
+            id="how-title"
+            className="font-display text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.05] text-white"
+          >
             How StockSentry works
           </h2>
           <p className="mt-4 text-md leading-relaxed text-white/80">
-            From a raw stock file to a ranked list of shelves to check, with the reason behind every alert.
+            From a raw stock file to a ranked list of shelves to check, with the
+            reason behind every alert.
           </p>
         </div>
 
         <div data-steps className="relative mt-12">
           {/* desktop rail */}
-          <div aria-hidden className="absolute left-0 right-0 top-[19px] hidden h-px bg-ledger-600 lg:block">
-            <div data-rail-fill="x" className="h-full origin-left bg-[#F5E8D0]" />
+          <div
+            aria-hidden
+            className="absolute left-0 right-0 top-[19px] hidden h-px bg-ledger-600 lg:block"
+          >
+            <div
+              data-rail-fill="x"
+              className="h-full origin-left bg-[#F7941D]"
+            />
           </div>
           {/* mobile rail */}
-          <div aria-hidden className="absolute bottom-6 left-[19px] top-2 w-px bg-ledger-600 lg:hidden">
-            <div data-rail-fill="y" className="h-full w-full origin-top bg-[#F5E8D0]" />
+          <div
+            aria-hidden
+            className="absolute bottom-6 left-[19px] top-2 w-px bg-ledger-600 lg:hidden"
+          >
+            <div
+              data-rail-fill="y"
+              className="h-full w-full origin-top bg-[#F7941D]"
+            />
           </div>
 
           <ol className="relative grid gap-10 lg:grid-cols-4 lg:gap-8">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="grid grid-cols-[40px_1fr] gap-4 lg:block">
-                <span className="num font-display relative z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[#F5E8D0] bg-ledger text-sm font-bold text-[#F5E8D0]">
+              <li
+                key={s.title}
+                className="grid grid-cols-[40px_1fr] gap-4 lg:block"
+              >
+                <span className="num font-display relative z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[#F7941D] bg-ledger text-sm font-bold text-[#F7941D]">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <div className="lg:mt-6">
-                  <h3 className="font-display text-xl font-bold text-white">{s.title}</h3>
+                  <h3 className="font-display text-xl font-bold text-white">
+                    {s.title}
+                  </h3>
                   <p className="mt-2 leading-relaxed text-white/80">{s.body}</p>
-                  <p className="mt-3 border-l-2 border-ledger-600 pl-3 text-sm text-ledger-300">{s.detail}</p>
+                  <p className="mt-3 border-l-2 border-ledger-600 pl-3 text-sm text-ledger-300">
+                    {s.detail}
+                  </p>
                 </div>
               </li>
             ))}
