@@ -55,7 +55,7 @@ export function LandingNav() {
         </ul>
 
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <Link to="/overview" className="btn-primary hidden px-4 sm:inline-flex">
+          <Link to="/products" className="btn-primary hidden px-4 sm:inline-flex">
             Open dashboard
           </Link>
           <button
@@ -82,7 +82,7 @@ export function LandingNav() {
               </li>
             ))}
             <li className="py-3">
-              <Link to="/overview" className="btn-primary w-full" onClick={() => setOpen(false)}>
+              <Link to="/products" className="btn-primary w-full" onClick={() => setOpen(false)}>
                 Open the live dashboard
               </Link>
             </li>

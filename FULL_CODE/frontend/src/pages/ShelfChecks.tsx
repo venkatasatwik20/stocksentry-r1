@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ActionGate, PageIntro, Panel, Skeleton } from "../components/Common";
 import { useAuth } from "../hooks/useAuth";
 import { useDialogFocus } from "../hooks/useDialogFocus";
@@ -475,14 +475,14 @@ function ShelfChart({ series, error }: { series: ShelfSeries | null; error: stri
             <CartesianGrid stroke="#E6E5E0" vertical={false} />
             <XAxis dataKey="date" tickFormatter={(d: string) => d.slice(5)} tick={{ fill: "#5F6680", fontSize: 13 }} minTickGap={28} axisLine={{ stroke: "#CFCDC6" }} tickLine={false} />
             <YAxis tick={{ fill: "#5F6680", fontSize: 13 }} axisLine={false} tickLine={false} allowDecimals={false} />
-            <Tooltip labelFormatter={(d) => formatDate(String(d))} cursor={{ fill: "rgba(31,43,77,.05)" }} />
-            <Bar dataKey="units_sold" name="Units sold" fill="#1F2B4D" barSize={4} />
+            <Tooltip labelFormatter={(d) => formatDate(String(d))} cursor={{ stroke: "#CFCDC6" }} />
+            <Line dataKey="units_sold" name="Units sold" type="monotone" stroke="#1F2B4D" strokeWidth={2} dot={false} />
             <Line dataKey="on_hand_eod" name="System stock" type="stepAfter" stroke="#B4312A" strokeWidth={2} dot={false} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
       <p className="mt-1 flex gap-4 text-sm text-ink-faint">
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 bg-[#1F2B4D]" aria-hidden /> Units sold</span>
+        <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-[#1F2B4D]" aria-hidden /> Units sold</span>
         <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-critical" aria-hidden /> System stock</span>
       </p>
     </section>

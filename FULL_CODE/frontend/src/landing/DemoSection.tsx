@@ -19,19 +19,19 @@ const SCENARIOS: Record<ScenarioKey, { label: string; note: string; row: Analyse
     row: { product_name: "Coffee 200g", unit_price: 210, opening_stock: 40, stock_received: 60, units_sold: 35, returns: 0, transfers_out: 0, adjustments: 0, recorded_stock: 65, shelf_count: 0, backroom_count: 42, period_days: 7 },
   },
   milk: {
-    label: "Toned Milk 1L",
+    label: "Gwala Fresh Toned Milk 1L",
     note: "Nothing found anywhere",
-    row: { product_name: "Toned Milk 1L", unit_price: 58, opening_stock: 164, stock_received: 26, units_sold: 98, returns: 2, transfers_out: 0, adjustments: 4, recorded_stock: 90, shelf_count: 0, backroom_count: 0, period_days: 7 },
+    row: { product_name: "Gwala Fresh Toned Milk 1L", unit_price: 58, opening_stock: 164, stock_received: 26, units_sold: 98, returns: 2, transfers_out: 0, adjustments: 4, recorded_stock: 90, shelf_count: 0, backroom_count: 0, period_days: 7 },
   },
   shampoo: {
-    label: "Shampoo 340ml",
+    label: "Tresslyn Shampoo 340ml",
     note: "Count is right, record is wrong",
-    row: { product_name: "Shampoo 340ml", unit_price: 299, opening_stock: 16, stock_received: 12, units_sold: 14, returns: 1, transfers_out: 0, adjustments: 0, recorded_stock: 21, shelf_count: 9, backroom_count: 6, period_days: 7 },
+    row: { product_name: "Tresslyn Shampoo 340ml", unit_price: 299, opening_stock: 16, stock_received: 12, units_sold: 14, returns: 1, transfers_out: 0, adjustments: 0, recorded_stock: 21, shelf_count: 9, backroom_count: 6, period_days: 7 },
   },
   sugar: {
-    label: "Sugar 1kg",
+    label: "Gramin Sona Sugar 1kg",
     note: "Everything agrees",
-    row: { product_name: "Sugar 1kg", unit_price: 48, opening_stock: 30, stock_received: 24, units_sold: 30, returns: 0, transfers_out: 0, adjustments: 0, recorded_stock: 24, shelf_count: 14, backroom_count: 10, period_days: 7 },
+    row: { product_name: "Gramin Sona Sugar 1kg", unit_price: 48, opening_stock: 30, stock_received: 24, units_sold: 30, returns: 0, transfers_out: 0, adjustments: 0, recorded_stock: 24, shelf_count: 14, backroom_count: 10, period_days: 7 },
   },
 };
 

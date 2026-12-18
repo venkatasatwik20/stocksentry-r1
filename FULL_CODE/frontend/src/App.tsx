@@ -10,6 +10,7 @@ import { PageSkeleton } from "./components/Common";
 // dashboard users don't download the landing page's animation library.
 const Landing = lazy(() => import("./pages/Landing").then((m) => ({ default: m.Landing })));
 const DemoPage = lazy(() => import("./pages/Landing").then((m) => ({ default: m.DemoPage })));
+const Products = lazy(() => import("./pages/Products").then((m) => ({ default: m.Products })));
 const Overview = lazy(() => import("./pages/Overview").then((m) => ({ default: m.Overview })));
 const Inventory = lazy(() => import("./pages/Inventory").then((m) => ({ default: m.Inventory })));
 const DetectionCentre = lazy(() => import("./pages/DetectionCentre").then((m) => ({ default: m.DetectionCentre })));
@@ -24,8 +25,8 @@ function NotFound() {
     <section className="panel max-w-xl px-6 py-8">
       <h2 className="text-lg font-semibold">This page does not exist</h2>
       <p className="mt-2 text-ink-soft">The link may be out of date.</p>
-      <Link to="/overview" className="btn-primary mt-4">
-        Go to overview
+      <Link to="/products" className="btn-primary mt-4">
+        Go to products
       </Link>
     </section>
   );
@@ -44,6 +45,7 @@ export default function App() {
             <Route path="demo" element={<Suspense fallback={null}>{<DemoPage />}</Suspense>} />
             <Route path="signin" element={<Suspense fallback={null}>{<SignIn />}</Suspense>} />
             <Route element={<AppLayout />}>
+              <Route path="products" element={page(<Products />)} />
               <Route path="overview" element={page(<Overview />)} />
               <Route path="inventory" element={page(<Inventory />)} />
               <Route path="shelf-checks" element={page(<ShelfChecks />)} />

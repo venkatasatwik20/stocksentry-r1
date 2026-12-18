@@ -7,7 +7,7 @@ import { Logo } from "../components/Common";
 
 /** Only same-app paths are followed after sign-in, never another site. */
 function safeNext(raw: string | null): string {
-  return raw && /^\/(?!\/)[\w\-/?=&.%]*$/.test(raw) ? raw : "/overview";
+  return raw && /^\/(?!\/)[\w\-/?=&.%]*$/.test(raw) ? raw : "/products";
 }
 
 export function SignIn() {
@@ -62,7 +62,7 @@ export function SignIn() {
 
       <main className="flex flex-col px-5 py-8 sm:px-10">
         <div className="flex items-center justify-between">
-          <Link to="/overview" className="link inline-flex min-h-[44px] items-center gap-1.5 text-sm">
+          <Link to="/products" className="link inline-flex min-h-[44px] items-center gap-1.5 text-sm">
             <ArrowLeft className="h-4 w-4" aria-hidden />
             Back to the dashboard
           </Link>

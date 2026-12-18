@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Bell, ChevronRight, ClipboardCheck, FileText, LayoutGrid, ListChecks, LogIn, LogOut, Menu, Package, ScanSearch, Search, Settings as SettingsIcon, X } from "lucide-react";
+import { Bell, ChevronRight, ClipboardCheck, ShoppingBasket, FileText, LayoutGrid, ListChecks, LogIn, LogOut, Menu, Package, ScanSearch, Search, Settings as SettingsIcon, X } from "lucide-react";
 import { Logo, ProductId } from "../components/Common";
 import { ItemDrawer } from "../components/ItemDrawer";
 import { PriorityBadge } from "../components/Badges";
@@ -13,6 +13,7 @@ const NAV_GROUPS = [
   {
     label: "Monitor",
     links: [
+      { to: "/products", label: "Products", icon: ShoppingBasket },
       { to: "/overview", label: "Overview", icon: LayoutGrid },
       { to: "/shelf-checks", label: "Shelf checks", icon: ClipboardCheck },
       { to: "/detection", label: "Detection Centre", icon: ScanSearch },

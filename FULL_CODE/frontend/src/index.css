@@ -140,6 +140,18 @@
   }
 }
 
+/* Products page: line charts wipe in from the left once they scroll into view. */
+.draw-in {
+  transform-box: fill-box;
+  transform-origin: left;
+  animation: draw-in 0.9s ease-out both;
+}
+@keyframes draw-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
