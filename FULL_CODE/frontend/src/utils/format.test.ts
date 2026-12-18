@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney, formatNumber, formatSigned, formatDate, todayIso } from "./format";
+import { formatMoney, formatNumber, formatSigned, formatDate, previousBusinessDay, todayIso } from "./format";
 
 describe("formatting", () => {
   it("uses Indian digit grouping and the rupee symbol", () => {
@@ -17,6 +17,8 @@ describe("formatting", () => {
 
   it("formats ISO dates without shifting the day", () => {
     expect(formatDate("2026-11-30")).toBe("30 Nov 2026");
+    expect(previousBusinessDay("2026-09-01")).toBe("2026-08-31");
+    expect(previousBusinessDay("2026-01-01")).toBe("2025-12-31");
     expect(todayIso()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });

@@ -12,13 +12,61 @@
 | margin recovered per year, whole chain | about Rs 29.6 lakh (revenue about Rs 1.96 crore), arithmetic in section 6 |
 | no-look-ahead audit | lists rebuilt from as-of copies cut at 2026-09-02 and 2026-09-15 are **identical** to the submission |
 
-The dev score is honest: each dev store is scored by a model that never saw that store, just as the hidden test stores are.
+**Do not interpret this as the hidden leaderboard result.** The dev score is store-held-out: each dev store is scored by a model that never saw that store, just as the hidden test stores are.
+
+## Local preview (Windows)
+
+Run from the extracted project root with Python 3.12/3.13 and Node 22+ installed:
+```powershell
+py -3.12 FULL_CODE/scripts/start_local.py --pack "C:\path\R1_Phantom_StockOut_Detector.zip"
+```
+The first run verifies the original pack, regenerates the serving bundle in separate
+virtual environments, builds the frontend and starts the actual FastAPI/React app
+on **http://localhost:8000**. Replace the example ZIP path with the organiser's
+downloaded ZIP. Enter a private local administrator email and password when
+prompted to demo signed-in shelf checks. The local database and credentials are
+not submitted. Existing generated bundles are reused on subsequent starts; an
+existing local administrator keeps the password originally created. Press Ctrl+C
+to stop the server. On macOS/Linux use `python3.12` in place of `py -3.12`.
+
+### Update the GitHub review branch (source archive only)
+
+Extract `StockSentry_R1_final_source.zip`, open a terminal in the extracted
+`stocksentry-r1` folder, and run:
+```powershell
+py -3.12 FULL_CODE/scripts/update_github.py --repo "$HOME\Desktop\stocksentry-r1-review" --push
+```
+This requires Git and GitHub authentication on your computer. It verifies the
+release files and audited main commit, then commits and pushes only
+`r1-recovery-chain-intelligence`. It refuses a dirty clone or changed main,
+does not merge the branch, and does not request a production deployment.
+Omit `--push` to prepare the review branch locally without publishing it.
+
+### Operational intelligence features
+
+- **Recovery Tracker** (`/recovery`): authenticated, store-scoped manager checks,
+  confirmed issues and recorded correction/relocation entries; deduplicated by
+  store–SKU using the latest check in the chosen period. Follow-up uses original
+  synthetic sales data strictly after the check date for up to seven calendar
+  days through the report date. Subsequent sales and reflags are replay
+  observations, not causal evidence of recovered revenue. Daily margin
+  opportunity is the linked flag's estimate, not money recovered.
+- **Chain Intelligence** (`/chain-intelligence`): read-only area/HQ view, trailing
+  7/14/30 days of the latest model run's official top-20 lists, optionally filtered
+  by store format. Predicted delisted slots are excluded. Repeat shelves are
+  unique store–SKU pairs flagged on at least two days; multi-store products appear
+  in at least two stores. The map colours indicate the repeat share among flagged
+  shelves (<25%, 25–49.9%, >=50%), not prevalence across all inventory or confirmed
+  fault. The daily margin-at-risk estimate uses the selected morning's confidence
+  weights. Links open the corresponding historic morning list.
+- These reports are downstream of the model. They never re-rank or modify the
+  official submission CSV, train on manager actions, or read hidden test labels.
 
 ## 1. Quick start
 
 **Requirements:** Python 3.12 or 3.13 (the pinned libraries need 3.12+), Node 22 for the web app.
 
-**Data:** put the pack's files (`daily_sales_inventory.parquet`, `store_master.csv`, `sku_master.csv`, `promotion_calendar.csv`, `holiday_calendar.csv`, `dev_labels.csv`, `dev_truth.csv`) in `FULL_CODE/data/`. They are not in git. Or point `STOCKSENTRY_DATA` at the folder. There are no downloaded models: the two small LightGBM models are trained by the command below in about a minute.
+**Data:** put the pack's files (`daily_sales_inventory.parquet`, `store_master.csv`, `sku_master.csv`, `promotion_calendar.csv`, `holiday_calendar.csv`, `dev_labels.csv`, `dev_truth.csv`) in `FULL_CODE/data/`. They must not be committed. A clean source checkout deliberately contains neither the pack nor the generated serving bundle. To extract a verified local organiser ZIP: `python FULL_CODE/detector/tools/fetch_pack.py --archive /path/to/R1_Phantom_StockOut_Detector.zip`. Or point `STOCKSENTRY_DATA` at the folder. There are no downloaded models: the two small LightGBM models are trained by the command below.
 
 **Reproduce the submission (one line):**
 
@@ -30,6 +78,8 @@ This writes `submission/R1_predictions.csv` (test window) and `submission/R1_pre
 
 **Everything else:**
 
+Run the full detector command above and then `build_bundle.py` before launching the web app. Use separate Python virtual environments for the detector and API (different pinned pandas versions).
+
 ```bash
 python FULL_CODE/detector/tools/evaluate.py --submission submission/R1_predictions_dev.csv --truth FULL_CODE/data/dev_truth.csv
 python FULL_CODE/detector/tools/asof_check.py --asof 2026-09-15     # the jury's no-look-ahead test, automated
@@ -37,7 +87,7 @@ python FULL_CODE/detector/run_pipeline.py --asof 2026-09-20         # lists from
 python FULL_CODE/detector/tools/dev_report.py                       # metrics.json + impact.json (rupees, arithmetic shown)
 python FULL_CODE/detector/tools/plot_shelf.py --store STR-0XRP --date 2026-09-10 --rank 3   # sales-vs-stock chart
 python FULL_CODE/detector/tools/build_bundle.py                     # refresh the web app's data bundle after a new run
-python FULL_CODE/detector/tools/package_submission.py               # builds Ze2k26040_R1.zip from a fresh clone, with checks
+python FULL_CODE/detector/tools/package_submission.py               # builds Ze2k26040_R1.zip from a clean committed Git checkout (also requires the organiser data)
 python FULL_CODE/detector/tools/validate_ml.py                     # independent ML checks (about 6 minutes)
 python -m pytest FULL_CODE/detector/tests -q                        # no-look-ahead, label isolation and format tests
 
@@ -48,7 +98,12 @@ python -m pytest -q                                                 # backend te
 cd FULL_CODE/frontend && npm ci && npm run dev                      # http://localhost:5173
 ```
 
-On first start the API creates its tables (Alembic migrations in `FULL_CODE/backend/migrations/`) and loads the R1 bundle (`FULL_CODE/backend/r1_bundle`, 10 MB, built from the pack) in about a minute. GitHub Actions (`.github/workflows/checks.yml`) runs the backend tests on SQLite and PostgreSQL and the detector tests on every push; a manual run also downloads the pack and rebuilds the submission byte for byte. `.github/` is left out of the zip by `package_submission.py`, because the rules fix the zip's top level. Deployment (API on Render, frontend on Vercel) is in [`FULL_CODE/docs/DEPLOY.md`](FULL_CODE/docs/DEPLOY.md).
+On first start the API creates its tables (Alembic migrations in `FULL_CODE/backend/migrations/`) and loads the R1 bundle (`FULL_CODE/backend/r1_bundle`, 10 MB, built from the pack) in about a minute. GitHub Actions (`.github/workflows/checks.yml`) runs frontend, backend and detector checks on every push; a manual run also downloads the pack and rebuilds the submission byte for byte. `.github/` is left out of the zip by `package_submission.py`, because the rules fix the zip's top level. Deployment (API on Render, frontend on Vercel) is in [`FULL_CODE/docs/DEPLOY.md`](FULL_CODE/docs/DEPLOY.md).
+
+For the browser UI, open http://localhost:5173 after both services have started. It works in read-only demo mode without credentials. For a local signed-in manager/admin demo, set `STOCKSENTRY_ADMIN_EMAIL` and a private password of at least 12 characters as environment variables before the first backend start. Or copy `FULL_CODE/.env.example` to `FULL_CODE/.env`, edit it locally, and launch Uvicorn from the backend with `--env-file ../.env`. Never commit a real .env file.
+
+Quality checks (run with the matching virtual environments): `pip install -r FULL_CODE/requirements-dev.txt` then `ruff check --config FULL_CODE/ruff.toml FULL_CODE/backend FULL_CODE/detector FULL_CODE/scripts`; inside `FULL_CODE/frontend` run `npm ci && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`. The formatter checks the changed frontend analytics, date/chart and navigation modules; the full TypeScript source is linted. The original organiser scripts are excluded from Ruff to keep them byte-identical.
+ See [the final audit](FULL_CODE/docs/FINAL_AUDIT.md) for verified results and remaining limitations.
 
 ## 2. The problem in plain words
 
@@ -128,7 +183,7 @@ Labels persist until the shelf is fixed, so the official list repeats a shelf fo
 * Lost sales on a wrong shelf = the item's average daily units in the 28 days before the episode began, multiplied by the unit margin (or price).
 * The leak in the dev window (13 stores, 91 days): 23,156 wrong shelf-days, Rs 43.2 lakh of revenue and Rs 6.68 lakh of margin.
 * A shelf is "recovered" from the day after it first appears in that store's top 20. The flag day itself is not counted.
-* StockSentry recovers Rs 3,84,284 of margin in the window. **Per year for the chain: Rs 3,84,284 x (365/91 days x 25/13 stores = 7.713) = about Rs 29.6 lakh of margin, or about Rs 1.96 crore of revenue.** That is 59% of the leak.
+* StockSentry recovers Rs 3,84,284 of margin in the window. **Per year for the chain: Rs 3,84,284 x (365/91 days x 25/13 stores = 7.713) = about Rs 29.6 lakh of margin, or about Rs 1.96 crore of revenue.** These are Dev-window projections, not measured real-world savings: approximately 59% of the estimated revenue leak (and 57.5% of the estimated margin leak).
 * The baseline recovers about Rs 23.1 lakh of margin per year, so StockSentry adds about Rs 6.6 lakh per year of margin over it.
 * This covers only the 800 tracked packaged SKUs. It claims no basket or loyalty effects, and it assumes June to September is typical (festive months are probably higher).
 
@@ -187,7 +242,7 @@ submission/R1_predictions.csv          test lists (the scored file)
 submission/R1_predictions_dev.csv      honest dev lists (leave-stores-out)
 FULL_CODE/
   detector/     stocksentry package, run_pipeline.py, tools/ (official evaluate.py and baseline.py unchanged), tests/, artifacts/
-  backend/      FastAPI app (app/), migrations/ (Alembic), r1_bundle/ (data for the web app), tests/
+  backend/      FastAPI app (app/), migrations/ (Alembic), r1_bundle/ (generated locally; not committed), tests/
   frontend/     React app, vercel.json
   deploy/       Dockerfile for Render, render.yaml
   docs/         DEPLOY.md, earlier design docs (APP_README_v1.md describes the first, snapshot-only version)
@@ -196,4 +251,8 @@ FULL_CODE/
 
 ## 12. AI use and credits
 
-Built by team Ze2k26040 for ZENITH'26. Claude (Anthropic) was used to write code, tests and documentation drafts for both the original snapshot app and the R1 detector and merge. The team reviewed, ran and tested the output. All data is synthetic (TalentAP Mega Hackathon 2026); Saffron Retail Group and its brands are fictional.
+Built by team Ze2k26040 for ZENITH'26. The team confirmed the original snapshot application was also developed specifically for this hackathon, not reused from an earlier project. Claude (Anthropic) was used to write code, tests and documentation drafts for both the original snapshot app and the R1 detector and merge. ChatGPT (OpenAI) assisted with the final code audit, security and packaging corrections, documentation and local smoke tests. The team should review the corrected source before submission. No LLM is used by the detector at runtime. All data is synthetic (TalentAP Mega Hackathon 2026); Saffron Retail Group and its brands are fictional.
+
+### Third-party components
+
+The official scorer and baseline were supplied by the organisers and are retained unchanged for local validation. The application uses external libraries (not copied application source): React, React Router, Recharts, FastAPI, SQLAlchemy, Pydantic, LightGBM, PyJWT and Alembic (MIT); Uvicorn and pandas (BSD-3-Clause); NumPy (BSD and bundled permissive licences); PyArrow and python-multipart (Apache-2.0); Psycopg (LGPL-3.0); matplotlib (matplotlib licence); Lucide (ISC); Fontsource Familjen Grotesk and IBM Plex Mono (OFL-1.1); GSAP and @gsap/react ([GSAP Standard License](https://gsap.com/standard-license)). The installed packages' licence notices and lockfile govern their respective versions. No new licence for the team's own application code has been assigned in this correction. The team should disclose any additional snippets or assets it used that are not identifiable in the source.

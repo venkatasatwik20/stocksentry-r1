@@ -46,3 +46,11 @@ Thumbs.db
 
 # Archives (the submission zip is built from a fresh clone, outside the repo)
 *.zip
+
+# Generated from the organiser's pack; rebuild locally, never commit or submit.
+FULL_CODE/backend/r1_bundle/
+FULL_CODE/detector/artifacts/flag_candidates.parquet
+FULL_CODE/detector/artifacts/detector.txt
+FULL_CODE/detector/artifacts/typer.txt
+
+.ruff_cache/

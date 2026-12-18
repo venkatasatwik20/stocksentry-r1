@@ -10,7 +10,6 @@ import stat
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import inspect
 
 from app import security
@@ -18,7 +17,7 @@ from app.config import ConfigError, load_settings
 from app.database import DATABASE_URL, SessionLocal, engine, init_db
 from app.main import STATIC_DIR, app
 from app.models import AnalysisRun
-from app.security import LIMITS, RateLimiter, is_blocked_static_path, rate_limiter
+from app.security import LIMITS, RateLimiter, is_blocked_static_path
 from app.services import demo
 from tests.conftest import HEADER, csv_bytes, upload
 

@@ -34,6 +34,7 @@ describe("ShelfChecks", () => {
     expect(api.r1List).toHaveBeenCalledWith("STR-AAA", "2026-09-30", "official", expect.anything());
 
     fireEvent.click(screen.getByText("Test Butter"));
+    await waitFor(() => expect(api.r1Series).toHaveBeenCalledWith("STR-AAA", "SKU-BBB", "2026-09-29", expect.anything()));
     fireEvent.change(screen.getByLabelText("Units on the shelf"), { target: { value: "two" } });
     fireEvent.click(screen.getByRole("button", { name: "Record check" }));
     expect(screen.getByRole("alert").textContent).toMatch(/whole numbers/);
