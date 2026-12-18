@@ -98,3 +98,15 @@ and production build passed. Chromium tested the actual running app at widths
 no header or page overflow, no uncaught JavaScript errors. Mobile navigation,
 sign-in, Recovery Tracker, Chain Intelligence, search and alerts were verified.
 The original prediction files and backend are unchanged.
+
+## Production synchronization corrections (19 December 2026)
+
+The live frontend used an outdated GitHub URL and the observed store selector
+returned to its previous store. The selected store is now captured immediately,
+its dates are scoped to that store, and mismatched lists are not displayed.
+A regression test switches stores and dates and asserts the requested list.
+The landing page links to the R1 source and prioritizes daily shelf checks and
+verified held-out development metrics, distinguishing the separate snapshot demo.
+The one-time source-archive updater and its outdated manifest are removed because
+GitHub is now the source of truth. The detector and prediction files are unchanged.
+Production deployment must be verified separately after both hosts are updated.

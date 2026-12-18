@@ -70,7 +70,10 @@ export function ShelfChecks() {
   const { user, can } = useAuth();
   const [params, setParams] = useSearchParams();
   const [stores, setStores] = useState<R1Store[] | null>(null);
-  const [dates, setDates] = useState<string[]>([]);
+  const [dateOptions, setDateOptions] = useState<{
+    storeId: string;
+    dates: string[];
+  } | null>(null);
   const [list, setList] = useState<DailyList | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -83,12 +86,17 @@ export function ShelfChecks() {
     stores?.find((s) => s.store_id === requestedStore)?.store_id ??
     stores?.[0]?.store_id ??
     "";
+  const dates = dateOptions?.storeId === storeId ? dateOptions.dates : [];
   const mode = params.get("mode") === "fresh" ? "fresh" : "official";
   const day =
     params.get("date") && dates.includes(params.get("date")!)
       ? params.get("date")!
       : (dates[dates.length - 1] ?? "");
   const store = stores?.find((s) => s.store_id === storeId);
+  const currentList =
+    list?.store_id === storeId && list.date === day && list.mode === mode
+      ? list
+      : null;
 
   const setParam = useCallback(
     (key: string, value: string | null) =>
@@ -126,10 +134,13 @@ export function ShelfChecks() {
   useEffect(() => {
     if (!storeId) return;
     let active = true;
-    setDates([]);
+    setDateOptions(null);
+    setList(null);
+    setError(null);
+    setLoading(true);
     setOpen(null);
     api.r1Dates(storeId).then(
-      (available) => active && setDates(available),
+      (available) => active && setDateOptions({ storeId, dates: available }),
       (e) => {
         if (!active) return;
         setError(errorText(e));
@@ -140,6 +151,10 @@ export function ShelfChecks() {
       active = false;
     };
   }, [storeId]);
+
+  useEffect(() => {
+    setOpen(null);
+  }, [storeId, day, mode]);
 
   useEffect(() => {
     if (!storeId || !day) return;
@@ -194,16 +209,13 @@ export function ShelfChecks() {
               className="field w-full"
               value={storeId}
               onChange={(e) => {
+                // Capture the selected value before React restores the controlled field.
+                const selectedStore = e.currentTarget.value;
                 setOpen(null);
-                setParams(
-                  (current) => {
-                    const next = new URLSearchParams(current);
-                    next.set("store", e.target.value);
-                    next.delete("date");
-                    return next;
-                  },
-                  { replace: true },
-                );
+                const next = new URLSearchParams(params);
+                next.set("store", selectedStore);
+                next.delete("date");
+                setParams(next, { replace: true });
               }}
               disabled={!stores || stores.length < 2}
             >
@@ -285,14 +297,14 @@ export function ShelfChecks() {
             </p>
           )}
         </Panel>
-      ) : loading || !list ? (
+      ) : loading || !currentList ? (
         <div className="panel space-y-2 p-5" aria-busy="true">
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className="h-12" />
           ))}
         </div>
       ) : (
-        <ListPanel list={list} onOpen={setOpen} />
+        <ListPanel list={currentList} onOpen={setOpen} />
       )}
 
       {user && user.role !== "store_manager" && day && (
@@ -311,11 +323,11 @@ export function ShelfChecks() {
         </Panel>
       )}
 
-      {open && list && (
+      {open && currentList && (
         <CheckDrawer
           flag={open}
-          storeId={list.store_id}
-          day={list.date}
+          storeId={currentList.store_id}
+          day={currentList.date}
           canRecord={can("recordCheck")}
           onClose={close}
           onRecorded={recorded}

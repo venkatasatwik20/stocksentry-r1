@@ -29,18 +29,16 @@ not submitted. Existing generated bundles are reused on subsequent starts; an
 existing local administrator keeps the password originally created. Press Ctrl+C
 to stop the server. On macOS/Linux use `python3.12` in place of `py -3.12`.
 
-### Update the GitHub review branch (source archive only)
+### Repository and deployment
 
-Extract `StockSentry_R1_final_source.zip`, open a terminal in the extracted
-`stocksentry-r1` folder, and run:
-```powershell
-py -3.12 FULL_CODE/scripts/update_github.py --repo "$HOME\Desktop\stocksentry-r1-review" --push
-```
-This requires Git and GitHub authentication on your computer. It verifies the
-release files and audited main commit, then commits and pushes only
-`r1-recovery-chain-intelligence`. It refuses a dirty clone or changed main,
-does not merge the branch, and does not request a production deployment.
-Omit `--push` to prepare the review branch locally without publishing it.
+The R1 source repository is [stocksentry-r1](https://github.com/venkatasatwik20/stocksentry-r1).
+The production frontend is [StockSentry](https://stocksentry-r1.vercel.app/)
+and its API is [stocksentry-r1-api](https://stocksentry-r1-api.onrender.com/api/health).
+Follow [the deployment guide](FULL_CODE/docs/DEPLOY.md) to synchronize both
+services to the same reviewed commit. Deploy the API first and verify its
+health and intelligence endpoints, then deploy the frontend. Never put
+credentials in the source repository. A SQLite deployment can reset manager
+records when restarted; use persistent PostgreSQL for production data.
 
 ### Dashboard navigation
 
@@ -110,7 +108,7 @@ On first start the API creates its tables (Alembic migrations in `FULL_CODE/back
 
 For the browser UI, open http://localhost:5173 after both services have started. It works in read-only demo mode without credentials. For a local signed-in manager/admin demo, set `STOCKSENTRY_ADMIN_EMAIL` and a private password of at least 12 characters as environment variables before the first backend start. Or copy `FULL_CODE/.env.example` to `FULL_CODE/.env`, edit it locally, and launch Uvicorn from the backend with `--env-file ../.env`. Never commit a real .env file.
 
-Quality checks (run with the matching virtual environments): `pip install -r FULL_CODE/requirements-dev.txt` then `ruff check --config FULL_CODE/ruff.toml FULL_CODE/backend FULL_CODE/detector FULL_CODE/scripts`; inside `FULL_CODE/frontend` run `npm ci && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`. The formatter checks the changed frontend analytics, date/chart and navigation modules; the full TypeScript source is linted. The original organiser scripts are excluded from Ruff to keep them byte-identical.
+Quality checks (run with the matching virtual environments): `pip install -r FULL_CODE/requirements-dev.txt` then `ruff check --config FULL_CODE/ruff.toml FULL_CODE/backend FULL_CODE/detector FULL_CODE/scripts`; inside `FULL_CODE/frontend` run `npm ci && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`. The formatter checks the changed frontend analytics, date/chart, navigation and landing modules; the full TypeScript source is linted. The original organiser scripts are excluded from Ruff to keep them byte-identical.
  See [the final audit](FULL_CODE/docs/FINAL_AUDIT.md) for verified results and remaining limitations.
 
 ## 2. The problem in plain words

@@ -8,6 +8,23 @@ browser ──> https://<your-app>.vercel.app        (static React build, Vercel
    └── fetch + "Authorization: Bearer <token>" ──> https://<your-api>.onrender.com/api/...   (FastAPI, Render)
 ```
 
+For the existing team deployment, use the same source repository and exact
+reviewed commit for both services. The existing production URLs are
+`https://stocksentry-r1.vercel.app` and `https://stocksentry-r1-api.onrender.com`.
+Do not create replacement services or change secrets just to update the code.
+Check that existing workflow records are disposable synthetic data or backed
+up/persistent before redeployment. Redeploy Render first and check:
+
+- `/api/health` → healthy.
+- `/api/r1/stores/STR-0XRP/lists/2026-09-10` → 20 ranked predictions.
+- `/api/r1/intelligence?end=2026-09-15&days=14` → operational intelligence report.
+- `/api/r1/recovery?end=2026-09-15&days=14` → authentication required when signed out.
+
+Then deploy Vercel from the same commit and test the corresponding shelf checks,
+chain intelligence and signed-in recovery pages. Check both services' deployed
+commit IDs in the hosting dashboards; a healthy API alone does not prove the
+version is synchronized.
+
 The API only accepts browser calls from the origins listed in `STOCKSENTRY_CORS_ORIGINS`, and every write needs a signed-in user.
 
 ## 1. API on Render (do this first)
