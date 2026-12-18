@@ -1,0 +1,16 @@
+# Lint settings for the Python code (backend and detector). Run from FULL_CODE/:  ruff check .
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+# The organisers' scorer and baseline are kept byte-for-byte unchanged.
+extend-exclude = ["data", "frontend", "detector/tools/evaluate.py", "detector/tools/baseline.py"]
+
+[tool.ruff.lint]
+# F: pyflakes (unused or undefined names), E9: syntax errors, B: likely bugs
+select = ["F", "E9", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI declares dependencies and parameters as default values on purpose
+# (require_roles builds such a dependency).
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.File", "fastapi.Form", "fastapi.Path",
+                         "app.auth.require_roles"]

@@ -56,4 +56,4 @@ def reasons(frame: pd.DataFrame, ptypes) -> list[str]:
     cols = ["run", "oh", "rate_pre28", "rate_pre91", "deliv_in_run", "days_since_deliv", "last_deliv_size",
             "hist_max_run", "promo_days_in_run", "count_corr_units365", "count_corr_share365", "peer_share_long_run"]
     recs = frame[cols].to_dict("records")
-    return [reason(r, t) for r, t in zip(recs, np.asarray(ptypes, dtype=object))]
+    return [reason(r, t) for r, t in zip(recs, np.asarray(ptypes, dtype=object), strict=True)]

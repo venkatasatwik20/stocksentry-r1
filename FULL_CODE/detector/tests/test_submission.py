@@ -25,7 +25,7 @@ def test_every_date_and_store(sub):
         pytest.skip("pack data not in FULL_CODE/data")
     stores = pd.read_csv(config.DATA_DIR / "store_master.csv")["store_id"]
     want = {(d.strftime("%Y-%m-%d"), s) for d in pd.date_range(*config.TEST_WINDOW) for s in stores}
-    assert set(zip(sub["date"], sub["store_id"])) == want
+    assert set(zip(sub["date"], sub["store_id"], strict=True)) == want
 
 
 def test_budget_ranks_and_duplicates(sub):

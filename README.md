@@ -18,7 +18,7 @@ The dev score is honest: each dev store is scored by a model that never saw that
 
 **Requirements:** Python 3.12 or 3.13 (the pinned libraries need 3.12+), Node 22 for the web app.
 
-**Data:** put the pack's files (`daily_sales_inventory.parquet`, `store_master.csv`, `sku_master.csv`, `promotion_calendar.csv`, `holiday_calendar.csv`, `dev_labels.csv`, `dev_truth.csv`) in `FULL_CODE/data/`. They are not in git. Or point `STOCKSENTRY_DATA` at the folder. There are no downloaded models: the two small LightGBM models are trained by the command below in about a minute.
+**Data:** put the pack's files (`daily_sales_inventory.parquet`, `store_master.csv`, `sku_master.csv`, `promotion_calendar.csv`, `holiday_calendar.csv`, `dev_labels.csv`, `dev_truth.csv`) in `FULL_CODE/data/`. They are not in git. Or point `STOCKSENTRY_DATA` at the folder. There are no downloaded models: the two small LightGBM models are trained by the command below in about a minute and written to `FULL_CODE/detector/artifacts/` (not in git; only the small JSON reports there are committed).
 
 **Reproduce the submission (one line):**
 
@@ -46,10 +46,12 @@ cd FULL_CODE/backend && pip install -r requirements.txt && uvicorn app.main:app 
 python -m pytest -q                                                 # backend tests (STOCKSENTRY_TEST_DB_URL=postgresql://... runs them on PostgreSQL)
 # web app: frontend (in another terminal)
 cd FULL_CODE/frontend && npm ci && npm run dev                      # http://localhost:5173
-npm test && npm run typecheck                                       # frontend tests and type check
+npm test && npm run typecheck && npm run lint                       # frontend tests, type check and ESLint
+# lint the Python code (config in FULL_CODE/pyproject.toml)
+cd FULL_CODE && ruff check .
 ```
 
-On first start the API creates its tables (Alembic migrations in `FULL_CODE/backend/migrations/`) and loads the R1 bundle (`FULL_CODE/backend/r1_bundle`, 10 MB, built from the pack) in about a minute. GitHub Actions (`.github/workflows/checks.yml`) runs the backend tests on SQLite and PostgreSQL and the detector tests on every push; a manual run also downloads the pack and rebuilds the submission byte for byte. `.github/` is left out of the zip by `package_submission.py`, because the rules fix the zip's top level. Deployment (API on Render, frontend on Vercel) is in [`FULL_CODE/docs/DEPLOY.md`](FULL_CODE/docs/DEPLOY.md).
+On first start the API creates its tables (Alembic migrations in `FULL_CODE/backend/migrations/`) and loads the R1 bundle (`FULL_CODE/backend/r1_bundle`, 10 MB, built from the pack) in about a minute. GitHub Actions (`.github/workflows/checks.yml`) runs the linters (ruff, ESLint), the frontend tests and type check, the backend tests on SQLite and PostgreSQL and the detector tests on every push; a manual run also downloads the pack and rebuilds the submission byte for byte. `.github/` is left out of the zip by `package_submission.py`, because the rules fix the zip's top level. Deployment (API on Render, frontend on Vercel) is in [`FULL_CODE/docs/DEPLOY.md`](FULL_CODE/docs/DEPLOY.md).
 
 ## 2. The problem in plain words
 
@@ -189,17 +191,22 @@ README.md
 submission/R1_predictions.csv          test lists (the scored file)
 submission/R1_predictions_dev.csv      honest dev lists (leave-stores-out)
 FULL_CODE/
-  detector/     stocksentry package, run_pipeline.py, tools/ (official evaluate.py and baseline.py unchanged), tests/, artifacts/
+  detector/     stocksentry package, run_pipeline.py, tools/ (official evaluate.py and baseline.py unchanged), tests/, artifacts/ (JSON reports; models are rebuilt, not committed)
   backend/      FastAPI app (app/), migrations/ (Alembic), r1_bundle/ (data for the web app), tests/
   frontend/     React app, vercel.json
   deploy/       Dockerfile for Render, render.yaml
   docs/         DEPLOY.md, earlier design docs (APP_README_v1.md describes the first, snapshot-only version)
   data/         (not in git) put the pack's data files here
+  pyproject.toml  ruff (Python linter) settings
 ```
+
+`backend/r1_bundle/` is the only data committed. It is not a database file or dump: it is the serving set that `tools/build_bundle.py` writes: the detector's daily lists, the stock history the charts need, and copies of the pack's store, SKU and dev-label tables (synthetic data, no personal data). It stays in git because the API's Docker image is built from the repository alone, without the pack, and loads it into a fresh database at build time. The database itself (`*.db`, `*.sqlite`) is never committed; its schema lives in `backend/migrations/`.
+
+The backend has two engines. The R1 pipeline (`models_r1.py`, `services/r1_*`, `routes/r1.py`, `/api/r1/*`) serves the Shelf checks page: the daily top-20 lists, the chain view, the sales-vs-stock charts and recorded checks. The first version's weekly-snapshot engine (`detection.py`, `services/analysis.py`, `services/csv_import.py`) serves the other app pages (Products, Overview, Inventory, Alerts, Detection, Reports) and the CSV upload, on the synthetic demo data. Both are in use; neither is dead code.
 
 ## 12. AI use, third-party code and credits
 
-Built by team Ze2k26040 for ZENITH'26. All application code was written for this hackathon; no code was copied from past projects or other hackathons.
+Built by team Ze2k26040 for ZENITH'26. All application code was written for this hackathon; no code was copied from past projects or other hackathons. The snapshot engine comes from the team's own first version of this same ZENITH'26 problem (described in `FULL_CODE/docs/APP_README_v1.md`), not from an earlier project.
 
 **AI used inside the product:** no outside AI service or API. The detector trains two small LightGBM models on the pack's data on your machine; no pre-trained or downloaded models.
 
@@ -212,8 +219,8 @@ Built by team Ze2k26040 for ZENITH'26. All application code was written for this
 | Part | Libraries | Licences |
 |---|---|---|
 | Detector | numpy, pandas, pyarrow, LightGBM, matplotlib, pytest | BSD-3, BSD-3, Apache-2.0, MIT, PSF-based, MIT |
-| Backend | FastAPI, Uvicorn, SQLAlchemy, Alembic, Pydantic, PyJWT, python-multipart, psycopg, httpx | MIT, BSD-3, MIT, MIT, MIT, MIT, Apache-2.0, LGPL-3.0, BSD-3 |
-| Frontend | React, React Router, Recharts, lucide-react, GSAP, Vite, Tailwind CSS, Vitest, Testing Library | MIT, MIT, MIT, ISC, GSAP Standard License (free), MIT, MIT, MIT, MIT |
+| Backend | FastAPI, Uvicorn, SQLAlchemy, Alembic, Pydantic, PyJWT, python-multipart, psycopg, httpx, ruff | MIT, BSD-3, MIT, MIT, MIT, MIT, Apache-2.0, LGPL-3.0, BSD-3, MIT |
+| Frontend | React, React Router, Recharts, lucide-react, GSAP, Vite, Tailwind CSS, Vitest, Testing Library, ESLint, typescript-eslint | MIT, MIT, MIT, ISC, GSAP Standard License (free), MIT, MIT, MIT, MIT, MIT, MIT |
 | Fonts | Red Hat Display, Red Hat Text, IBM Plex Mono (Fontsource) | SIL Open Font License 1.1 |
 
 No starter template was used: the frontend was set up with Vite's standard React and TypeScript configuration.

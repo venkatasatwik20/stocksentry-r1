@@ -8,6 +8,7 @@ python-multipart==0.0.34
 # testing
 pytest==9.2.0
 httpx==0.28.1
+ruff==0.17.8
 # R1 merge: sign-in tokens, the R1 serving bundle, optional PostgreSQL
 PyJWT==2.15.1
 pyarrow==26.0.1
