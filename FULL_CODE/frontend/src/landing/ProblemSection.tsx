@@ -20,9 +20,18 @@ export function ProblemSection() {
       const state = { v: 25 };
       gsap
         .timeline({
-          scrollTrigger: { trigger: "[data-compare]", start: "top 75%", end: "top 30%", scrub: 0.6 },
+          scrollTrigger: {
+            trigger: "[data-compare]",
+            start: "top 75%",
+            end: "top 30%",
+            scrub: 0.6,
+          },
         })
-        .to("[data-shelf-item]", { opacity: 0, y: -6, stagger: 0.15, ease: "none" }, 0)
+        .to(
+          "[data-shelf-item]",
+          { opacity: 0, y: -6, stagger: 0.15, ease: "none" },
+          0,
+        )
         .to(
           state,
           {
@@ -30,7 +39,8 @@ export function ProblemSection() {
             ease: "none",
             duration: 0.15 * SLOTS + 0.1,
             onUpdate: () => {
-              if (counter.current) counter.current.textContent = String(Math.round(state.v));
+              if (counter.current)
+                counter.current.textContent = String(Math.round(state.v));
             },
           },
           0,
@@ -40,24 +50,40 @@ export function ProblemSection() {
   );
 
   return (
-    <section ref={root} id="problem" aria-labelledby="problem-title" className="scroll-mt-20 border-t border-line bg-surface">
+    <section
+      ref={root}
+      id="problem"
+      aria-labelledby="problem-title"
+      className="scroll-mt-20 border-t border-line bg-surface"
+    >
       <div className="mx-auto max-w-[1200px] px-5 py-16 sm:px-8 lg:py-24">
         <div className="grid gap-6 lg:grid-cols-[1fr_1fr] lg:gap-16">
-          <h2 id="problem-title" className="font-display text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.05]">
+          <h2
+            id="problem-title"
+            className="font-display text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.05]"
+          >
             The stock-out you don&rsquo;t see coming.
           </h2>
           <p className="max-w-prose self-end text-md leading-relaxed text-ink-soft">
-            Inventory systems track what <em className="not-italic font-semibold text-ink">should</em> be in the store. Customers
-            can only buy what is <em className="not-italic font-semibold text-ink">on the shelf</em>. When the two drift apart,
-            the system keeps reporting stock, no reorder is raised, and the shelf stays empty.
+            Inventory systems track what{" "}
+            <em className="not-italic font-semibold text-ink">should</em> be in
+            the store. Customers can only buy what is{" "}
+            <em className="not-italic font-semibold text-ink">on the shelf</em>.
+            When the two drift apart, the system keeps reporting stock, no
+            reorder is raised, and the shelf stays empty.
           </p>
         </div>
 
         {/* The comparison */}
-        <div data-compare className="mt-12 grid items-stretch gap-4 md:grid-cols-[1fr_auto_1fr]">
+        <div
+          data-compare
+          className="mt-12 grid items-stretch gap-4 md:grid-cols-[1fr_auto_1fr]"
+        >
           <div className="rounded-md bg-ledger p-6 text-white">
             <p className="text-sm text-ledger-300">Inventory system</p>
-            <p className="num font-display mt-2 text-[clamp(3.5rem,8vw,5.5rem)] font-bold leading-none">25</p>
+            <p className="num font-display mt-2 text-[clamp(3.5rem,8vw,5.5rem)] font-bold leading-none">
+              25
+            </p>
             <p className="mt-1 text-white/85">units available</p>
             <SystemShelf />
             <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-ledger-600 pt-4 text-sm">
@@ -72,8 +98,13 @@ export function ProblemSection() {
             </dl>
           </div>
 
-          <div className="flex items-center justify-center py-1 md:px-2" aria-hidden>
-            <span className="font-display text-4xl font-bold text-ink-faint">&ne;</span>
+          <div
+            className="flex items-center justify-center py-1 md:px-2"
+            aria-hidden
+          >
+            <span className="font-display text-4xl font-bold text-ink-faint">
+              &ne;
+            </span>
           </div>
 
           <div className="rounded-md border border-line bg-paper p-6">
@@ -89,19 +120,28 @@ export function ProblemSection() {
 
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border border-critical-line bg-critical-tint px-5 py-4">
           <span className="font-semibold text-critical">Result</span>
-          <span className="text-ink">A potential phantom stock-out that needs a physical check. Not yet a confirmed loss.</span>
+          <span className="text-ink">
+            A potential phantom stock-out that needs a physical check. Not yet a
+            confirmed loss.
+          </span>
         </div>
         <p className="mt-4 max-w-prose text-ink-soft">
-          <span className="font-semibold text-ink">What it costs:</span> a product that sells 14 units a day at ₹58 loses about{" "}
-          <span className="num font-semibold text-ink">₹800 a day</span> while the shelf stays empty, and no reorder is raised because
-          the system still shows stock. <span className="text-ink-faint">(Illustrative figures.)</span>
+          <span className="font-semibold text-ink">What it costs:</span> a
+          product that sells 14 units a day at ₹58 loses about{" "}
+          <span className="num font-semibold text-ink">₹800 a day</span> while
+          the shelf stays empty, and no reorder is raised because the system
+          still shows stock.{" "}
+          <span className="text-ink-faint">(Illustrative figures.)</span>
         </p>
 
         {/* Not every empty shelf is missing stock */}
         <div className="mt-14">
-          <h3 className="font-display text-xl font-bold sm:text-2xl">Before calling it missing, check the backroom.</h3>
+          <h3 className="font-display text-xl font-bold sm:text-2xl">
+            Before calling it missing, check the backroom.
+          </h3>
           <p className="mt-2 max-w-prose text-ink-soft">
-            An empty shelf does not prove the product is gone. StockSentry separates the two cases using the backroom count.
+            An empty shelf does not prove the product is gone. StockSentry
+            separates the two cases using the backroom count.
           </p>
         </div>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -126,9 +166,22 @@ export function ProblemSection() {
 /** What the system believes is on the shelf: every slot full. */
 function SystemShelf() {
   return (
-    <svg viewBox="0 0 300 92" className="mt-6 w-full" role="img" aria-label="The system's view: a shelf with five products in stock">
+    <svg
+      viewBox="0 0 300 92"
+      className="mt-6 w-full"
+      role="img"
+      aria-label="The system's view: a shelf with five products in stock"
+    >
       {Array.from({ length: SLOTS }).map((_, i) => (
-        <rect key={i} x={14 + i * 56} y={14} width={44} height={56} rx={3} fill="#E1E6F3" />
+        <rect
+          key={i}
+          x={14 + i * 56}
+          y={14}
+          width={44}
+          height={56}
+          rx={3}
+          className="fill-brand-tint"
+        />
       ))}
       <rect x={0} y={72} width={300} height={8} rx={2} fill="#C3CCE4" />
     </svg>
@@ -137,13 +190,36 @@ function SystemShelf() {
 
 function Shelf() {
   return (
-    <svg viewBox="0 0 300 92" className="mt-6 w-full" role="img" aria-label="A shelf with five empty product slots">
+    <svg
+      viewBox="0 0 300 92"
+      className="mt-6 w-full"
+      role="img"
+      aria-label="A shelf with five empty product slots"
+    >
       {Array.from({ length: SLOTS }).map((_, i) => {
         const x = 14 + i * 56;
         return (
           <g key={i}>
-            <rect x={x} y={14} width={44} height={56} rx={3} fill="none" stroke="#A1342A" strokeWidth={1.5} strokeDasharray="5 4" />
-            <rect data-shelf-item x={x} y={14} width={44} height={56} rx={3} fill="#062B8A" />
+            <rect
+              x={x}
+              y={14}
+              width={44}
+              height={56}
+              rx={3}
+              fill="none"
+              stroke="#A1342A"
+              strokeWidth={1.5}
+              strokeDasharray="5 4"
+            />
+            <rect
+              data-shelf-item
+              x={x}
+              y={14}
+              width={44}
+              height={56}
+              rx={3}
+              className="fill-ledger"
+            />
           </g>
         );
       })}
@@ -152,13 +228,27 @@ function Shelf() {
   );
 }
 
-function Outcome({ tone, condition, finding, action }: { tone: "info" | "critical"; condition: string; finding: string; action: string }) {
+function Outcome({
+  tone,
+  condition,
+  finding,
+  action,
+}: {
+  tone: "info" | "critical";
+  condition: string;
+  finding: string;
+  action: string;
+}) {
   const color = tone === "info" ? "#1D615C" : "#A1342A";
   return (
     <div className="rounded-md border border-line bg-paper p-5">
       <p className="text-sm text-ink-soft">If: {condition}</p>
       <p className="mt-2 flex items-center gap-2 text-lg font-semibold">
-        <span aria-hidden className="h-3 w-3 rounded-sm" style={{ background: color }} />
+        <span
+          aria-hidden
+          className="h-3 w-3 rounded-sm"
+          style={{ background: color }}
+        />
         {finding}
       </p>
       <p className="mt-1 text-ink-soft">{action}</p>

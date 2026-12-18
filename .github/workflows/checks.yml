@@ -1,7 +1,7 @@
 # Backend and ML checks. Runs on every push and pull request.
 # The full rebuild (needs the organisers' data pack, about 15 MB) runs on demand:
 #   GitHub > Actions > "Backend and ML checks" > Run workflow.
-name: Backend and ML checks
+name: Backend, frontend and ML checks
 
 on:
   push:
@@ -21,6 +21,37 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  frontend:
+    name: Frontend lint, tests and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: FULL_CODE/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: FULL_CODE/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  python-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r FULL_CODE/requirements-dev.txt
+      - run: ruff check --config FULL_CODE/ruff.toml FULL_CODE/backend FULL_CODE/detector FULL_CODE/scripts
+
   backend-sqlite:
     name: Backend tests (SQLite)
     runs-on: ubuntu-latest
@@ -120,10 +151,18 @@ jobs:
           cp /tmp/pack/*/data/* FULL_CODE/data/
       - name: Rebuild and compare byte for byte
         run: |
-          python FULL_CODE/detector/run_pipeline.py --out-dir /tmp/out --no-artifacts
+          python FULL_CODE/detector/run_pipeline.py --out-dir /tmp/out
           cmp /tmp/out/R1_predictions.csv submission/R1_predictions.csv
           cmp /tmp/out/R1_predictions_dev.csv submission/R1_predictions_dev.csv
           echo "Rebuilt submission is identical to the committed one"
+      - name: Build the regenerated serving bundle
+        run: python FULL_CODE/detector/tools/build_bundle.py
+      - name: Backend tests with the real bundle
+        run: |
+          python -m venv /tmp/backend-venv
+          /tmp/backend-venv/bin/pip install -r FULL_CODE/backend/requirements.txt
+          cd FULL_CODE/backend
+          /tmp/backend-venv/bin/python -m pytest -q
       - name: All detector tests, with data
         run: python -m pytest -q FULL_CODE/detector/tests
       - name: Dev score with the official scorer

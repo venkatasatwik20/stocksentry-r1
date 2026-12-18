@@ -36,18 +36,31 @@ export function LandingNav() {
   return (
     <header
       className={`sticky top-0 z-40 bg-paper/95 backdrop-blur-[2px] transition-[border-color] ${
-        scrolled || open ? "border-b border-line" : "border-b border-transparent"
+        scrolled || open
+          ? "border-b border-line"
+          : "border-b border-transparent"
       }`}
     >
-      <nav aria-label="Main" className="mx-auto flex h-[68px] max-w-[1200px] items-center gap-6 px-5 sm:px-8">
-        <Link to="/" className="rounded" aria-label="StockSentry home" onClick={() => setOpen(false)}>
+      <nav
+        aria-label="Main"
+        className="mx-auto flex h-[68px] max-w-[1200px] items-center gap-6 px-5 sm:px-8"
+      >
+        <Link
+          to="/"
+          className="rounded"
+          aria-label="StockSentry home"
+          onClick={() => setOpen(false)}
+        >
           <Logo tone="light" />
         </Link>
 
         <ul className="mx-auto hidden items-center gap-1 lg:flex">
           {LINKS.map((l) => (
             <li key={l.id}>
-              <a href={href(l.id)} className="inline-flex min-h-[44px] items-center rounded px-3 text-base text-ink-soft hover:text-ink">
+              <a
+                href={href(l.id)}
+                className="inline-flex min-h-[44px] items-center rounded px-3 text-base text-ink-soft hover:text-ink"
+              >
                 {l.label}
               </a>
             </li>
@@ -55,8 +68,11 @@ export function LandingNav() {
         </ul>
 
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <Link to="/overview" className="btn-primary hidden px-4 sm:inline-flex">
-            Open dashboard
+          <Link
+            to="/shelf-checks"
+            className="btn-primary hidden px-4 sm:inline-flex"
+          >
+            Daily shelf checks
           </Link>
           <button
             type="button"
@@ -66,24 +82,39 @@ export function LandingNav() {
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
+            {open ? (
+              <X className="h-5 w-5" aria-hidden />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden />
+            )}
           </button>
         </div>
       </nav>
 
       {open && (
-        <div id="mobile-menu" className="border-t border-line bg-paper lg:hidden">
+        <div
+          id="mobile-menu"
+          className="border-t border-line bg-paper lg:hidden"
+        >
           <ul className="mx-auto max-w-[1200px] px-5 py-2 sm:px-8">
             {LINKS.map((l) => (
               <li key={l.id}>
-                <a href={href(l.id)} onClick={() => setOpen(false)} className="flex min-h-[48px] items-center border-b border-line text-md text-ink">
+                <a
+                  href={href(l.id)}
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-[48px] items-center border-b border-line text-md text-ink"
+                >
                   {l.label}
                 </a>
               </li>
             ))}
             <li className="py-3">
-              <Link to="/overview" className="btn-primary w-full" onClick={() => setOpen(false)}>
-                Open the live dashboard
+              <Link
+                to="/shelf-checks"
+                className="btn-primary w-full"
+                onClick={() => setOpen(false)}
+              >
+                Open daily shelf checks
               </Link>
             </li>
           </ul>

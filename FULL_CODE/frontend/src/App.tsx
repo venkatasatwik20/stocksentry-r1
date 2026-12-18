@@ -8,16 +8,51 @@ import { PageSkeleton } from "./components/Common";
 
 // Pages load on demand: landing visitors don't download the charting library, and
 // dashboard users don't download the landing page's animation library.
-const Landing = lazy(() => import("./pages/Landing").then((m) => ({ default: m.Landing })));
-const DemoPage = lazy(() => import("./pages/Landing").then((m) => ({ default: m.DemoPage })));
-const Overview = lazy(() => import("./pages/Overview").then((m) => ({ default: m.Overview })));
-const Inventory = lazy(() => import("./pages/Inventory").then((m) => ({ default: m.Inventory })));
-const DetectionCentre = lazy(() => import("./pages/DetectionCentre").then((m) => ({ default: m.DetectionCentre })));
-const Alerts = lazy(() => import("./pages/Alerts").then((m) => ({ default: m.Alerts })));
-const Reports = lazy(() => import("./pages/Reports").then((m) => ({ default: m.Reports })));
-const ShelfChecks = lazy(() => import("./pages/ShelfChecks").then((m) => ({ default: m.ShelfChecks })));
-const SignIn = lazy(() => import("./pages/SignIn").then((m) => ({ default: m.SignIn })));
-const Settings = lazy(() => import("./pages/Settings").then((m) => ({ default: m.Settings })));
+const Landing = lazy(() =>
+  import("./pages/Landing").then((m) => ({ default: m.Landing })),
+);
+const DemoPage = lazy(() =>
+  import("./pages/Landing").then((m) => ({ default: m.DemoPage })),
+);
+const Products = lazy(() =>
+  import("./pages/Products").then((m) => ({ default: m.Products })),
+);
+const Overview = lazy(() =>
+  import("./pages/Overview").then((m) => ({ default: m.Overview })),
+);
+const Inventory = lazy(() =>
+  import("./pages/Inventory").then((m) => ({ default: m.Inventory })),
+);
+const DetectionCentre = lazy(() =>
+  import("./pages/DetectionCentre").then((m) => ({
+    default: m.DetectionCentre,
+  })),
+);
+const Alerts = lazy(() =>
+  import("./pages/Alerts").then((m) => ({ default: m.Alerts })),
+);
+const Reports = lazy(() =>
+  import("./pages/Reports").then((m) => ({ default: m.Reports })),
+);
+const ShelfChecks = lazy(() =>
+  import("./pages/ShelfChecks").then((m) => ({ default: m.ShelfChecks })),
+);
+const RecoveryTracker = lazy(() =>
+  import("./pages/RecoveryTracker").then((m) => ({
+    default: m.RecoveryTracker,
+  })),
+);
+const ChainIntelligence = lazy(() =>
+  import("./pages/ChainIntelligence").then((m) => ({
+    default: m.ChainIntelligence,
+  })),
+);
+const SignIn = lazy(() =>
+  import("./pages/SignIn").then((m) => ({ default: m.SignIn })),
+);
+const Settings = lazy(() =>
+  import("./pages/Settings").then((m) => ({ default: m.Settings })),
+);
 
 function NotFound() {
   return (
@@ -31,30 +66,47 @@ function NotFound() {
   );
 }
 
-const page = (el: JSX.Element) => <Suspense fallback={<PageSkeleton />}>{el}</Suspense>;
+const page = (el: JSX.Element) => (
+  <Suspense fallback={<PageSkeleton />}>{el}</Suspense>
+);
 
 export default function App() {
   return (
     <BrowserRouter>
       <ToastProvider>
         <AuthProvider>
-        <DataProvider>
-          <Routes>
-            <Route index element={<Suspense fallback={null}>{<Landing />}</Suspense>} />
-            <Route path="demo" element={<Suspense fallback={null}>{<DemoPage />}</Suspense>} />
-            <Route path="signin" element={<Suspense fallback={null}>{<SignIn />}</Suspense>} />
-            <Route element={<AppLayout />}>
-              <Route path="overview" element={page(<Overview />)} />
-              <Route path="inventory" element={page(<Inventory />)} />
-              <Route path="shelf-checks" element={page(<ShelfChecks />)} />
-              <Route path="detection" element={page(<DetectionCentre />)} />
-              <Route path="alerts" element={page(<Alerts />)} />
-              <Route path="reports" element={page(<Reports />)} />
-              <Route path="settings" element={page(<Settings />)} />
-              <Route path="*" element={<NotFound />} />
-            </Route>
-          </Routes>
-        </DataProvider>
+          <DataProvider>
+            <Routes>
+              <Route
+                index
+                element={<Suspense fallback={null}>{<Landing />}</Suspense>}
+              />
+              <Route
+                path="demo"
+                element={<Suspense fallback={null}>{<DemoPage />}</Suspense>}
+              />
+              <Route
+                path="signin"
+                element={<Suspense fallback={null}>{<SignIn />}</Suspense>}
+              />
+              <Route element={<AppLayout />}>
+                <Route path="products" element={page(<Products />)} />
+                <Route path="overview" element={page(<Overview />)} />
+                <Route path="inventory" element={page(<Inventory />)} />
+                <Route path="shelf-checks" element={page(<ShelfChecks />)} />
+                <Route path="recovery" element={page(<RecoveryTracker />)} />
+                <Route
+                  path="chain-intelligence"
+                  element={page(<ChainIntelligence />)}
+                />
+                <Route path="detection" element={page(<DetectionCentre />)} />
+                <Route path="alerts" element={page(<Alerts />)} />
+                <Route path="reports" element={page(<Reports />)} />
+                <Route path="settings" element={page(<Settings />)} />
+                <Route path="*" element={<NotFound />} />
+              </Route>
+            </Routes>
+          </DataProvider>
         </AuthProvider>
       </ToastProvider>
     </BrowserRouter>

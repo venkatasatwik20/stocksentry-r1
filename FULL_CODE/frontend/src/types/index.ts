@@ -1,7 +1,8 @@
 // Mirrors backend/app/schemas.py. Keep both files in sync.
 
 export type AlertStatus = "open" | "investigating" | "resolved";
-export type Resolution = "stock_found" | "record_corrected" | "confirmed_loss" | "false_alarm";
+export type Resolution =
+  "stock_found" | "record_corrected" | "confirmed_loss" | "false_alarm";
 export type Priority = "High" | "Medium" | "Low" | "None";
 export type Finding =
   | "phantom_stock_out"
@@ -262,8 +263,19 @@ export interface ChainRow {
 }
 
 export interface ShelfSeries {
-  sku: { sku_id: string; sku_name: string; category: string; unit_price_inr: number; case_pack: number };
-  points: { date: string; units_sold: number; on_hand_eod: number; on_promo: boolean }[];
+  sku: {
+    sku_id: string;
+    sku_name: string;
+    category: string;
+    unit_price_inr: number;
+    case_pack: number;
+  };
+  points: {
+    date: string;
+    units_sold: number;
+    on_hand_eod: number | null;
+    on_promo: boolean;
+  }[];
   events: { date: string; type: string; units: number }[];
   shelf_checks: { business_date: string; outcome: string }[];
 }
@@ -282,10 +294,18 @@ export interface ShelfCheckInput {
 export interface ShelfCheckResult {
   check_id: number;
   outcome: CheckOutcome;
-  engine: { finding_label: string; reasons: string[]; recommended_action: string } | null;
+  engine: {
+    finding_label: string;
+    reasons: string[];
+    recommended_action: string;
+  } | null;
   on_hand_before: number | null;
   on_hand_after: number | null;
-  reorder_suggestion: { cases: number; units: number; case_pack: number } | null;
+  reorder_suggestion: {
+    cases: number;
+    units: number;
+    case_pack: number;
+  } | null;
   margin_recovered_per_day_inr: number | null;
 }
 
@@ -298,4 +318,98 @@ export interface ShelfCheckRecord {
   shelf_count: number | null;
   backroom_count: number | null;
   note: string | null;
+}
+
+export interface IntelligencePeriod {
+  start: string;
+  end: string;
+  first_date: string;
+  last_date: string;
+}
+
+export interface ChainStoreRisk {
+  store_id: string;
+  store_name: string;
+  format: string;
+  city: string;
+  flagged_shelves: number;
+  repeat_shelves: number;
+  repeat_share_pct: number;
+  today_flags: number;
+  margin_at_risk_per_day_inr: number;
+  days_with_lists: number;
+}
+
+export interface ChainCategoryRisk {
+  category: string;
+  flagged_shelves: number;
+  repeat_shelves: number;
+  repeat_share_pct: number;
+}
+
+export interface CrossStoreSku {
+  sku_id: string;
+  sku_name: string;
+  category: string;
+  store_count: number;
+  flag_days: number;
+  repeat_shelves: number;
+  store_ids: string[];
+  store_dates: Record<string, string>;
+}
+
+export interface ChainIntelligenceReport extends IntelligencePeriod {
+  store_count: number;
+  covered_store_days: number;
+  flagged_shelves: number;
+  repeat_shelves: number;
+  cross_store_skus: number;
+  delisted_slots_excluded: number;
+  margin_at_risk_per_day_inr: number;
+  stores: ChainStoreRisk[];
+  categories: ChainCategoryRisk[];
+  cross_store: CrossStoreSku[];
+}
+
+export type FollowUpStatus =
+  | "sale_observed"
+  | "no_sale_observed"
+  | "monitoring"
+  | "awaiting_data"
+  | "not_applicable";
+
+export interface RecoveryItem {
+  check_id: number;
+  store_id: string;
+  store_name: string;
+  sku_id: string;
+  sku_name: string;
+  category: string;
+  business_date: string;
+  outcome: CheckOutcome;
+  action_recorded: boolean;
+  reorder_cases: number | null;
+  days_to_check: number | null;
+  estimated_daily_margin_inr: number | null;
+  status: FollowUpStatus;
+  observed_days: number;
+  observed_units: number;
+  first_sale_date: string | null;
+  reflagged: boolean;
+}
+
+export interface RecoveryReport extends IntelligencePeriod {
+  store_id: string | null;
+  check_records: number;
+  checked_shelves: number;
+  confirmed_issues: number;
+  actions_recorded: number;
+  sale_observed: number;
+  no_sale_observed: number;
+  pending_monitoring: number;
+  reflagged: number;
+  estimated_daily_margin_inr: number;
+  average_days_to_check: number | null;
+  details_limit: number;
+  items: RecoveryItem[];
 }
