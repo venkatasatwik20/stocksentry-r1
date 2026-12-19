@@ -46,7 +46,7 @@ export function Hero() {
               cannot buy, explains why, and tells your team what to check first.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link to="/overview" className="btn-primary min-h-[48px] px-5 text-md">
+              <Link to="/products" className="btn-primary min-h-[48px] px-5 text-md">
                 Open the live dashboard
               </Link>
               <a href="#demo" className="btn-secondary min-h-[48px] px-5 text-md">
@@ -85,7 +85,7 @@ function ProductPreview() {
           </span>
           <span className="hidden text-sm text-ledger-300 sm:inline">Overview</span>
         </div>
-        <span className="whitespace-nowrap rounded-sm bg-amber-fill/20 px-2 py-0.5 text-xs font-medium text-[#F5E8D0]">Synthetic demo data</span>
+        <span className="whitespace-nowrap rounded-sm bg-amber-fill/20 px-2 py-0.5 text-xs font-medium text-[#F7941D]">Synthetic demo data</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-[52px_1fr]">
@@ -106,7 +106,7 @@ function ProductPreview() {
           ) : !summary?.has_data ? (
             <div className="px-4 py-10 text-center">
               <p className="text-ink">No snapshot loaded in this instance yet.</p>
-              <Link to="/overview" className="link mt-2 inline-block">
+              <Link to="/products" className="link mt-2 inline-block">
                 Open the dashboard to load the demo data
               </Link>
             </div>

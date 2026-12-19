@@ -284,7 +284,7 @@ function DiscrepancyList({ items, currency, openItem }: { items: Item[]; currenc
           </thead>
           <tbody>
             {items.map((i) => (
-              <tr key={i.id} className={`cursor-pointer ${i.priority === "High" && i.alert?.status !== "resolved" ? "shadow-[inset_3px_0_0_#A1342A]" : ""}`} onClick={() => openItem(i.id)}>
+              <tr key={i.id} className={`cursor-pointer ${i.priority === "High" && i.alert?.status !== "resolved" ? "shadow-[inset_3px_0_0_#B4312A]" : ""}`} onClick={() => openItem(i.id)}>
                 <td className="max-w-[260px] pl-5 align-top">
                   <button type="button" className="text-left font-medium hover:text-brand hover:underline" onClick={(e) => { e.stopPropagation(); openItem(i.id); }}>
                     {i.product_name}

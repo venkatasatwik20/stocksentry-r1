@@ -146,7 +146,7 @@ class RateLimiter:
             return 0
 
     def _prune(self, now: float) -> None:
-        longest = max(l.window_seconds for l in LIMITS.values())
+        longest = max(limit.window_seconds for limit in LIMITS.values())
         for key in [k for k, v in self._hits.items() if not v or v[-1] <= now - longest]:
             del self._hits[key]
 

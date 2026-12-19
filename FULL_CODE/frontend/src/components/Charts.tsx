@@ -2,12 +2,12 @@
 // text labels beside every colour, and clicks that lead to the filtered list.
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CartesianGrid, LabelList, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { CountBucket, Finding, Run, Summary } from "../types";
 import { formatMoney, formatNumber, formatShortDate } from "../utils/format";
 import { FINDING_COLORS, FINDING_HELP, PRIORITY_COLORS } from "../utils/labels";
 
-const AXIS = { fontSize: 13, fill: "#5A6074" };
+const AXIS = { fontSize: 13, fill: "#5F6680" };
 
 function TooltipBox({ title, rows }: { title: string; rows: [string, string, string?][] }) {
   return (
@@ -103,9 +103,9 @@ export function TrendChart({ runs, currency, compact = false }: { runs: Run[]; c
         <>
           <div className={compact ? "h-[132px]" : "h-56"} role="img" aria-label={`${METRICS.find((m) => m.key === metric)!.label} per weekly snapshot`}>
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data} margin={{ top: 18, right: 8, left: 0, bottom: 0 }} barCategoryGap="28%">
-                <CartesianGrid vertical={false} stroke="#E4DDD0" />
-                <XAxis dataKey="date" tick={AXIS} axisLine={{ stroke: "#C2B8A6" }} tickLine={false} />
+              <LineChart data={data} margin={{ top: 18, right: 16, left: 0, bottom: 0 }}>
+                <CartesianGrid vertical={false} stroke="#E6E5E0" />
+                <XAxis dataKey="date" tick={AXIS} axisLine={{ stroke: "#CFCDC6" }} tickLine={false} />
                 <YAxis
                   tick={AXIS}
                   axisLine={false}
@@ -115,7 +115,7 @@ export function TrendChart({ runs, currency, compact = false }: { runs: Run[]; c
                   tickFormatter={(v: number) => (metric === "value" ? formatMoney(v, currency, true) : formatNumber(v))}
                 />
                 <Tooltip
-                  cursor={{ fill: "rgba(6,43,138,0.05)" }}
+                  cursor={{ stroke: "#CFCDC6" }}
                   content={({ active, payload, label }) => {
                     if (!active || !payload?.length) return null;
                     const p = payload[0].payload as (typeof data)[number];
@@ -138,37 +138,37 @@ export function TrendChart({ runs, currency, compact = false }: { runs: Run[]; c
                   }}
                 />
                 {metric === "flagged" ? (
-                  (["Low", "Medium", "High"] as const).map((k, idx) => (
-                    <Bar
+                  (["High", "Medium", "Low"] as const).map((k) => (
+                    <Line
                       key={k}
                       dataKey={k}
-                      stackId="p"
-                      fill={PRIORITY_COLORS[k]}
-                      stroke="#FBF9F5"
-                      strokeWidth={2}
-                      maxBarSize={44}
+                      type="monotone"
+                      stroke={PRIORITY_COLORS[k]}
+                      strokeWidth={2.5}
+                      dot={{ r: 4, fill: PRIORITY_COLORS[k], stroke: "#FFFFFF", strokeWidth: 2 }}
+                      activeDot={{ r: 6 }}
                       isAnimationActive={false}
-                      radius={idx === 2 ? [3, 3, 0, 0] : 0}
                     />
                   ))
                 ) : (
-                  <Bar dataKey={metric} fill="#2A3150" maxBarSize={44} radius={[3, 3, 0, 0]} isAnimationActive={false}>
+                  <Line dataKey={metric} type="monotone" stroke="#1F2B4D" strokeWidth={2.5} dot={{ r: 4, fill: "#1F2B4D" }} activeDot={{ r: 6 }} isAnimationActive={false}>
                     <LabelList
                       dataKey={metric}
                       position="top"
-                      style={{ fontSize: 13, fill: "#454C63" }}
+                      offset={10}
+                      style={{ fontSize: 13, fill: "#4A5470" }}
                       formatter={(v: number) => (metric === "value" ? formatMoney(v, currency, true) : formatNumber(v))}
                     />
-                  </Bar>
+                  </Line>
                 )}
-              </BarChart>
+              </LineChart>
             </ResponsiveContainer>
           </div>
           {metric === "flagged" && (
             <ul className={`mt-2 flex text-sm text-ink-soft ${compact ? "gap-3" : "gap-4"}`} aria-label="Legend">
               {(["High", "Medium", "Low"] as const).map((k) => (
                 <li key={k} className="flex items-center gap-1.5">
-                  <span aria-hidden className="h-3 w-3 rounded-sm" style={{ background: PRIORITY_COLORS[k] }} />
+                  <span aria-hidden className="h-3 w-3 rounded-full" style={{ background: PRIORITY_COLORS[k] }} />
                   {compact ? k : `${k} priority`}
                 </li>
               ))}
@@ -191,11 +191,12 @@ export function PriorityChart({ priorities, compact = false }: { priorities: Cou
     <div>
       <div className={compact ? "h-28" : "h-40"}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} layout="vertical" margin={{ top: 0, right: 36, left: 0, bottom: 0 }} barCategoryGap="22%">
-            <XAxis type="number" hide allowDecimals={false} />
-            <YAxis type="category" dataKey="label" tick={{ ...AXIS, fill: "#111A33", fontSize: 13 }} axisLine={false} tickLine={false} width={64} />
+          <LineChart data={data} margin={{ top: 22, right: 28, left: 28, bottom: 0 }}>
+            <CartesianGrid vertical={false} stroke="#E6E5E0" />
+            <XAxis dataKey="label" tick={{ ...AXIS, fill: "#1F2B4D" }} axisLine={{ stroke: "#CFCDC6" }} tickLine={false} />
+            <YAxis hide allowDecimals={false} domain={[0, "dataMax + 1"]} />
             <Tooltip
-              cursor={{ fill: "rgba(6,43,138,0.05)" }}
+              cursor={{ stroke: "#CFCDC6" }}
               content={({ active, payload }) =>
                 active && payload?.length ? (
                   <TooltipBox
@@ -205,20 +206,30 @@ export function PriorityChart({ priorities, compact = false }: { priorities: Cou
                 ) : null
               }
             />
-            <Bar
+            <Line
               dataKey="count"
-              radius={[0, 3, 3, 0]}
-              maxBarSize={30}
+              type="linear"
+              stroke="#5F6680"
+              strokeWidth={2.5}
               isAnimationActive={false}
-              className="cursor-pointer"
-              onClick={(d: { key?: string }) => d.key && navigate(`/alerts?priority=${d.key}`)}
+              dot={(props: { cx?: number; cy?: number; payload?: { key: string; fill: string } }) => (
+                <circle
+                  key={props.payload?.key}
+                  cx={props.cx}
+                  cy={props.cy}
+                  r={7}
+                  fill={props.payload?.fill}
+                  stroke="#FFFFFF"
+                  strokeWidth={2}
+                  className="cursor-pointer"
+                  onClick={() => props.payload && navigate(`/alerts?priority=${props.payload.key}`)}
+                />
+              )}
+              activeDot={false}
             >
-              {data.map((d) => (
-                <Cell key={d.key} fill={d.fill} />
-              ))}
-              <LabelList dataKey="count" position="right" style={{ fontSize: 13, fill: "#111A33", fontWeight: 500 }} />
-            </Bar>
-          </BarChart>
+              <LabelList dataKey="count" position="top" offset={12} style={{ fontSize: 13, fill: "#1F2B4D", fontWeight: 500 }} />
+            </Line>
+          </LineChart>
         </ResponsiveContainer>
       </div>
       <div className="mt-2 flex flex-wrap gap-2">

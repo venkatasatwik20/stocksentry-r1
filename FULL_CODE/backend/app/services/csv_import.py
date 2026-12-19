@@ -113,8 +113,8 @@ def decode(content: bytes) -> str:
     if content.startswith((b"\xff\xfe", b"\xfe\xff")):
         try:
             return content.decode("utf-16")
-        except UnicodeDecodeError:
-            raise CsvFormatError("The file is not readable text. Save it as a UTF-8 CSV and try again.")
+        except UnicodeDecodeError as exc:
+            raise CsvFormatError("The file is not readable text. Save it as a UTF-8 CSV and try again.") from exc
     for encoding in ("utf-8-sig", "cp1252"):
         try:
             return content.decode(encoding)
@@ -138,8 +138,8 @@ def parse_inventory_csv(content: bytes) -> ParseResult:
     delimiter = max((",", ";", "\t"), key=first_line.count)
     try:
         df = pd.read_csv(io.StringIO(text), sep=delimiter, dtype=str, keep_default_na=False, skip_blank_lines=True)
-    except (pd.errors.ParserError, pd.errors.EmptyDataError):
-        raise CsvFormatError("The file could not be read as a CSV. Check that values are comma-separated.")
+    except (pd.errors.ParserError, pd.errors.EmptyDataError) as exc:
+        raise CsvFormatError("The file could not be read as a CSV. Check that values are comma-separated.") from exc
 
     df.columns = [normalise_header(c) for c in df.columns]
     if len(set(df.columns)) != len(df.columns):

@@ -25,6 +25,9 @@ venv/
 *.log
 FULL_CODE/backend/backups/
 FULL_CODE/detector/artifacts/baseline/
+# Trained models and candidate tables: rebuilt by run_pipeline.py, never committed
+FULL_CODE/detector/artifacts/*.txt
+FULL_CODE/detector/artifacts/*.parquet
 score.json
 
 # Node

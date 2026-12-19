@@ -89,7 +89,7 @@ export function Overview() {
       <SyntheticNote filename={run.source_filename} />
 
       {/* KPI strip: one region, five related numbers */}
-      <section aria-label="Key figures" className="panel grid grid-cols-2 overflow-hidden sm:grid-cols-3 xl:grid-cols-5">
+      <section aria-label="Key figures" className="on-dark grid grid-cols-2 overflow-hidden rounded-md bg-ledger text-white shadow-pop sm:grid-cols-3 xl:grid-cols-5">
         <Kpi label="Products analysed" value={formatNumber(summary.total_products)} note={`${run.rows_rejected} rows rejected on import`} />
         <Kpi
           label="Record accuracy"
@@ -170,7 +170,7 @@ function VerifyQueue({ queue, compact, openItem }: { queue: Item[]; compact: boo
             type="button"
             onClick={() => openItem(i.id)}
             className={`group grid w-full grid-cols-[28px_1fr] gap-x-3 gap-y-1 px-4 text-left transition-colors duration-150 hover:bg-paper/50 sm:grid-cols-[28px_1fr_auto] sm:px-5 ${compact ? "py-2" : "py-3"} ${
-              i.priority === "High" ? "shadow-[inset_3px_0_0_#A1342A]" : ""
+              i.priority === "High" ? "shadow-[inset_3px_0_0_#B4312A]" : ""
             }`}
           >
             <span className="num pt-0.5 text-sm text-ink-faint" aria-hidden>
@@ -254,14 +254,15 @@ function Kpi({
   delta?: Delta;
   onClick?: () => void;
 }) {
-  const tone = delta?.direction === "up" ? "text-critical" : delta?.direction === "down" ? "text-ok" : "text-ink-faint";
+  // On the dark band: up (worse) in signal orange, down (better) in a light green.
+  const tone = delta?.direction === "up" ? "text-signal" : delta?.direction === "down" ? "text-[#9FD9AE]" : "text-ledger-300";
   // Hairlines between cells come from the grid gap showing the panel's border colour.
-  const cls = "flex flex-col items-start justify-start border-b border-r border-line px-4 py-4 text-left sm:px-5 -mb-px -mr-px last:col-span-2 xl:last:col-span-1";
+  const cls = "flex flex-col items-start justify-start border-b border-r border-white/10 px-4 py-5 text-left sm:px-5 -mb-px -mr-px last:col-span-2 xl:last:col-span-1";
   const body = (
     <>
-      <span className="eyebrow">{label}</span>
-      <span className={`num mt-1.5 block text-2xl font-semibold tracking-[-0.02em] ${emphasis ? "text-critical" : "text-ink"}`}>{value}</span>
-      <span className="mt-1 block text-sm text-ink-faint">{note}</span>
+      <span className="text-sm font-medium text-ledger-300">{label}</span>
+      <span className={`num mt-2 block font-display text-[2.5rem] font-medium leading-none tracking-[-0.03em] ${emphasis ? "text-signal" : "text-white"}`}>{value}</span>
+      <span className="mt-2 block text-sm text-ledger-300">{note}</span>
       {delta && (
         <span className={`num mt-1.5 inline-flex items-center gap-1 text-sm font-medium ${tone}`}>
           <span aria-hidden>{delta.direction === "up" ? "↑" : delta.direction === "down" ? "↓" : "→"}</span>
@@ -271,9 +272,9 @@ function Kpi({
     </>
   );
   return onClick ? (
-    <button type="button" onClick={onClick} className={`${cls} transition-colors duration-150 hover:bg-paper/50`}>
+    <button type="button" onClick={onClick} className={`${cls} transition-colors duration-150 hover:bg-white/[0.06]`}>
       {body}
-      <span className="mt-auto pt-2 text-sm font-medium text-brand">View high alerts</span>
+      <span className="mt-auto pt-2 text-sm font-medium text-white underline decoration-signal decoration-2 underline-offset-4">View high alerts</span>
     </button>
   ) : (
     <div className={cls}>{body}</div>

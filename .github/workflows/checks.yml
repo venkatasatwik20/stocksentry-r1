@@ -21,6 +21,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint-and-frontend:
+    name: Lint (ruff, ESLint), frontend tests and type check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.17.8
+      - name: Python lint
+        working-directory: FULL_CODE
+        run: ruff check .
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: FULL_CODE/frontend/package-lock.json
+      - name: Frontend lint, type check, tests and build
+        working-directory: FULL_CODE/frontend
+        run: npm ci && npm run lint && npm run typecheck && npm test && npm run build
+
   backend-sqlite:
     name: Backend tests (SQLite)
     runs-on: ubuntu-latest

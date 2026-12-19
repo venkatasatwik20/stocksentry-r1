@@ -25,7 +25,7 @@ export function ItemDrawer() {
   if (selectedItemId === null) return null;
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-[#0b1430]/35" onClick={closeItem}>
+    <div className="fixed inset-0 z-40 flex justify-end bg-[#141c33]/35" onClick={closeItem}>
       <aside
         ref={panelRef}
        

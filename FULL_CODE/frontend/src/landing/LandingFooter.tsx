@@ -15,7 +15,7 @@ export function FinalCta() {
           </p>
         </div>
         <div className="on-dark flex flex-wrap gap-3 lg:justify-end">
-          <Link to="/overview" className="btn min-h-[52px] border-white bg-white px-6 text-md text-ledger hover:bg-brand-tint">
+          <Link to="/products" className="btn min-h-[52px] border-white bg-white px-6 text-md text-ledger hover:bg-brand-tint">
             Open the live dashboard
           </Link>
           <Link to="/demo" className="btn min-h-[52px] border-ledger-300 bg-transparent px-6 text-md text-white hover:bg-ledger-700">
@@ -36,7 +36,7 @@ export function LandingFooter() {
           <p className="mt-3 max-w-xs text-ledger-300">Know what&rsquo;s missing. Before your customers do.</p>
         </div>
         <FooterCol title="Product">
-          <FooterLink to="/overview">Dashboard</FooterLink>
+          <FooterLink to="/products">Products</FooterLink>
           <FooterLink to="/alerts">Alerts</FooterLink>
           <FooterLink to="/detection">Detection Centre</FooterLink>
           <FooterLink to="/reports">Reports</FooterLink>

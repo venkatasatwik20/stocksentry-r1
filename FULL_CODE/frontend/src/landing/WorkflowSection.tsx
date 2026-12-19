@@ -69,17 +69,17 @@ export function WorkflowSection() {
         <div data-steps className="relative mt-12">
           {/* desktop rail */}
           <div aria-hidden className="absolute left-0 right-0 top-[19px] hidden h-px bg-ledger-600 lg:block">
-            <div data-rail-fill="x" className="h-full origin-left bg-[#F5E8D0]" />
+            <div data-rail-fill="x" className="h-full origin-left bg-[#F7941D]" />
           </div>
           {/* mobile rail */}
           <div aria-hidden className="absolute bottom-6 left-[19px] top-2 w-px bg-ledger-600 lg:hidden">
-            <div data-rail-fill="y" className="h-full w-full origin-top bg-[#F5E8D0]" />
+            <div data-rail-fill="y" className="h-full w-full origin-top bg-[#F7941D]" />
           </div>
 
           <ol className="relative grid gap-10 lg:grid-cols-4 lg:gap-8">
             {STEPS.map((s, i) => (
               <li key={s.title} className="grid grid-cols-[40px_1fr] gap-4 lg:block">
-                <span className="num font-display relative z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[#F5E8D0] bg-ledger text-sm font-bold text-[#F5E8D0]">
+                <span className="num font-display relative z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[#F7941D] bg-ledger text-sm font-bold text-[#F7941D]">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <div className="lg:mt-6">

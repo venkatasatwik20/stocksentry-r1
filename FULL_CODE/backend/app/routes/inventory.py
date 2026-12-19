@@ -84,7 +84,7 @@ async def upload_inventory(
     try:
         parsed = parse_inventory_csv(content)
     except CsvFormatError as exc:
-        raise HTTPException(status_code=422, detail=str(exc))
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     errors = [e.__dict__ for e in parsed.errors]
     rejected_rows = len({e.row for e in parsed.errors})
@@ -109,7 +109,7 @@ async def upload_inventory(
     except Exception:  # never leak internals to the browser
         db.rollback()
         log.exception("Failed to store upload %s", filename)
-        raise HTTPException(status_code=500, detail="The file was valid but could not be saved. Try again.")
+        raise HTTPException(status_code=500, detail="The file was valid but could not be saved. Try again.") from None
 
     audit.info("Snapshot %s imported: %s rows accepted, %s rejected", run.id, len(parsed.rows), rejected_rows)
     stats = run_stats(db, run)
